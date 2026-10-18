@@ -29,20 +29,17 @@
 
 import unohelper
 
-from com.sun.star.logging.LogLevel import SEVERE
-
 from com.sun.star.lang import XServiceInfo
 
 from com.sun.star.awt import XContainerWindowEventHandler
 
-from gdrive import OptionsManager
+from gdrive.options.optionsmanager import OptionsManager
 
-from gdrive import getLogger
+from gdrive.logger.decorator import log_exception
 
-from gdrive import g_identifier
-from gdrive import g_defaultlog
+from gdrive.logger.helper import getLogger
 
-import traceback
+from gdrive.configuration import g_defaultlog
 
 # pythonloader looks for a static g_ImplementationHelper variable
 g_ImplementationHelper = unohelper.ImplementationHelper()
@@ -59,82 +56,23 @@ class OptionsHandler(unohelper.Base,
         self._logger = getLogger(ctx, g_defaultlog)
 
     # XContainerWindowEventHandler
+    @log_exception(40101, default=False)
     def callHandlerMethod(self, window, event, method):
-        try:
-            handled = False
-            if method == 'external_event':
-                if event == 'initialize':
-                    self._manager = OptionsManager(self._ctx, self, self._logger, window)
-                    handled = True
-                elif event == 'ok':
-                    self._manager.saveSetting()
-                    handled = True
-                elif event == 'back':
-                    self._manager.loadSetting()
-                    handled = True
-            elif method == 'EnableShare':
-                self._manager.enableShare(bool(event.Source.State))
+        handled = False
+        if method == 'external_event':
+            if event == 'initialize':
+                self._manager = OptionsManager(self._ctx, window, self._logger)
                 handled = True
-            elif method == 'EnableSync':
-                self._manager.enableSync(True)
+            elif event == 'ok':
+                self._manager.saveSetting()
                 handled = True
-            elif method == 'DisableSync':
-                self._manager.enableSync(False)
+            elif event == 'back':
+                self._manager.loadSetting()
                 handled = True
-            elif method == 'Reset':
-                self._manager.setReset(bool(event.Source.State))
-                handled = True
-            elif method == 'ViewData':
-                self._manager.viewData()
-                handled = True
-            elif method == 'ViewFile':
-                self._manager.viewFile()
-                handled = True
-            elif method == 'Download':
-                self._manager.download()
-                handled = True
-            elif method == 'Upload':
-                self._manager.upload()
-                handled = True
-            elif method == 'SpinUp1':
-                self._manager.spinUp(0)
-                handled = True
-            elif method == 'SpinDown1':
-                self._manager.spinDown(0)
-                handled = True
-            elif method == 'SpinUp2':
-                self._manager.spinUp(1)
-                handled = True
-            elif method == 'SpinDown2':
-                self._manager.spinDown(1)
-                handled = True
-            elif method == 'EnableMacro':
-                self._manager.enableMacro(bool(event.Source.State))
-                handled = True
-            elif method == 'Customize':
-                self._manager.customizeMenu()
-                handled = True
-            return handled
-        except Exception as e:
-            print("OptionsHandler.callHandlerMethod() ERROR: %s" % traceback.format_exc())
-            self._logger.logprb(SEVERE, 'OptionsHandler', 'callHandlerMethod', 141, e, traceback.format_exc())
+        return handled
 
     def getSupportedMethodNames(self):
-        return ('external_event',
-                'EnableShare',
-                'EnableSync',
-                'DisableSync',
-                'Reset',
-                'ViewData',
-                'ViewFile',
-                'Download',
-                'Upload',
-                'SpinUp1',
-                'SpinDown1',
-                'SpinUp2',
-                'SpinDown2',
-                'EnableMacro',
-                'Customize')
+        return ('external_event', )
 
     # XServiceInfo
     def supportsService(self, service):
@@ -150,4 +88,3 @@ class OptionsHandler(unohelper.Base,
 g_ImplementationHelper.addImplementation(OptionsHandler,                  # UNO object class
                                          g_ImplementationName,            # Implementation name
                                          g_ServiceNames)                  # List of implemented services
-

@@ -27,25 +27,18 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
-import uno
-import unohelper
+from com.sun.star.rest.HTTPStatusCode import PERMANENT_REDIRECT  # noqa
 
-from com.sun.star.rest.HTTPStatusCode import PERMANENT_REDIRECT
+from com.sun.star.rest.ParameterType import HEADER  # noqa
+from com.sun.star.rest.ParameterType import QUERY  # noqa
 
-from com.sun.star.rest.ParameterType import HEADER
-from com.sun.star.rest.ParameterType import QUERY
+from .ucp.provider import Provider as ProviderBase
 
-from com.sun.star.ucb import IllegalIdentifierException
+from .config.configuration import State
 
-from .ucp import Provider as ProviderBase
-from .ucp import g_ucboffice
+from .dbtool.helper import currentDateTimeInTZ
+from .dbtool.helper import currentUnoDateTime
 
-from .dbtool import currentDateTimeInTZ
-from .dbtool import currentUnoDateTime
-
-
-from .configuration import g_identifier
-from .configuration import g_scheme
 from .configuration import g_provider
 from .configuration import g_host
 from .configuration import g_url
@@ -59,8 +52,10 @@ from .configuration import g_pages
 from .configuration import g_IdentifierRange
 from .configuration import g_doc_map
 
-import ijson
-import traceback
+try:
+    import ijson
+except ImportError as e:
+    State.restart = True
 
 
 class Provider(ProviderBase):
@@ -69,35 +64,38 @@ class Provider(ProviderBase):
     @property
     def BaseUrl(self):
         return g_url
+
     @property
     def Host(self):
         return g_host
+
     @property
     def Name(self):
         return g_provider
+
     @property
     def UploadUrl(self):
         return g_upload
 
     # Must be implemented method
-    def getDocumentLocation(self, user, item):
+    def getDocumentLocation(self, _user, item):
         # XXX: Nothing to do here
         return item
 
     def getFirstPullRoots(self, user):
         return (user.RootId, )
 
-    def getUser(self, source, request, name):
+    def getUser(self, source, request, _name):
         user = self._getUser(source, request)
         user.update(self._getRoot(source, request))
         return user
 
-    def mergeNewFolder(self, user, oldid, response):
+    def mergeNewFolder(self, _user, oldid, response):
         # XXX: Nothing to merge: we already have the final ItemId
         response.close()
         return oldid
 
-    def parseFolder(self, user, data, parameter):
+    def parseFolder(self, user, _data, parameter):
         return self.parseItems(user.Request, parameter, user.RootId)
 
     def parseItems(self, request, parameter, parentid):
@@ -192,7 +190,7 @@ class Provider(ProviderBase):
         token = response.getJson().getString('startPageToken')
         return token
 
-    def updateItemId(self, user, oldid, response):
+    def updateItemId(self, _user, oldid, response):
         # XXX: Google drive API already provides the definitive identifiers,
         # XXX: there is nothing to do here, just close the response...
         response.close()
@@ -206,20 +204,20 @@ class Provider(ProviderBase):
     # Can be rewrited method
     def initSharedDocuments(self, user, reset, datetime):
         count = download = 0
-        folder = {'Id':            user.ShareId,
-                  'Name':          self.SharedFolderName,
-                  'DateCreated':   user.DateCreated,
-                  'DateModified':  user.DateModified,
-                  'MediaType':     g_ucpfolder,
-                  'Size':          0,
-                  'Link':          '',
-                  'Trashed':       False,
-                  'CanAddChild':   False,
-                  'CanRename':     False,
-                  'IsReadOnly':    False,
-                  'IsVersionable': False,
-                  'Parents':       (user.RootId),
-                  'Path':          None}
+        folder = {'Id':            user.ShareId,            # noqa
+                  'Name':          self.SharedFolderName,   # noqa
+                  'DateCreated':   user.DateCreated,        # noqa
+                  'DateModified':  user.DateModified,       # noqa
+                  'MediaType':     g_ucpfolder,             # noqa
+                  'Size':          0,                       # noqa
+                  'Link':          '',                      # noqa
+                  'Trashed':       False,                   # noqa
+                  'CanAddChild':   False,                   # noqa
+                  'CanRename':     False,                   # noqa
+                  'IsReadOnly':    False,                   # noqa
+                  'IsVersionable': False,                   # noqa
+                  'Parents':       (user.RootId),           # noqa
+                  'Path':          None}                    # noqa
         user.DataBase.mergeItem(user.Id, user.RootId, datetime, folder, -1)
         parameter = self.getRequestParameter(user.Request, 'getSharedFolderContent')
         items = self.parseItems(user.Request, parameter, user.ShareId)
@@ -229,7 +227,7 @@ class Provider(ProviderBase):
                 download += self.pullFileContent(user, item)
         return count, download, parameter.PageCount
 
-    def initUser(self, user, token):
+    def initUser(self, user, _token):
         token = self.getUserToken(user)
         super().initUser(user, token)
 
@@ -249,7 +247,7 @@ class Provider(ProviderBase):
         parameter = self.getRequestParameter(request, 'getUser')
         response = request.execute(parameter)
         if not response.Ok:
-            self.raiseIllegalIdentifierException(source, 561, parameter, response)
+            self.raiseIllegalIdentifierException(source, 100201, parameter, response)
         user = self._parseUser(response)
         response.close()
         return user
@@ -259,9 +257,9 @@ class Provider(ProviderBase):
         response = request.execute(parameter)
         if response.Ok:
             item = self._parseItem(response)
-            user = {'RootId':       item.get('Id'),
-                    'DateCreated':  item.get('DateCreated'),
-                    'DateModified': item.get('DateModified')}
+            user = {'RootId':       item.get('Id'),            # noqa
+                    'DateCreated':  item.get('DateCreated'),   # noqa
+                    'DateModified': item.get('DateModified')}  # noqa
         # FIXME: If we use scope drive.file we have a 404 error
         # FIXME: see: https://issuetracker.google.com/issues/377531203
         elif response.StatusCode == 404:
@@ -269,13 +267,13 @@ class Provider(ProviderBase):
                 msg = response.getJson().getStructure('error').getString('message')
                 rootid = msg.split()[-1][:-1]
                 datetime = currentUnoDateTime()
-                user = {'RootId':       rootid,
-                        'DateCreated':  datetime,
-                        'DateModified': datetime}
-            except:
-                self.raiseIllegalIdentifierException(source, 571, parameter, response)
+                user = {'RootId':       rootid,     # noqa
+                        'DateCreated':  datetime,   # noqa
+                        'DateModified': datetime}   # noqa
+            except Exception:
+                self.raiseIllegalIdentifierException(source, 100301, parameter, response)
         else:
-            self.raiseIllegalIdentifierException(source, 571, parameter, response)
+            self.raiseIllegalIdentifierException(source, 100301, parameter, response)
         response.close()
         return user
 
@@ -448,7 +446,7 @@ class Provider(ProviderBase):
         elif method == 'updateName':
             parameter.Method = 'PATCH'
             parameter.Url += '/files/' + data.get('Id')
-            parameter.setJson('name',  data.get('Name'))
+            parameter.setJson('name', data.get('Name'))
 
         elif method == 'updateTrashed':
             parameter.Method = 'PATCH'
@@ -494,4 +492,3 @@ class Provider(ProviderBase):
             parameter.setUpload(PERMANENT_REDIRECT, 'Range', '-([0-9]+)', 1, HEADER)
 
         return parameter
-
