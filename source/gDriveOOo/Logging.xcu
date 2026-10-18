@@ -1,0 +1,79 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!--
+╔════════════════════════════════════════════════════════════════════════════════════╗
+║                                                                                    ║
+║   Copyright (c) 2020-26 https://prrvchr.github.io                                  ║
+║                                                                                    ║
+║   This Source Code Form is subject to the terms of the Mozilla Public              ║
+║   License, v. 2.0. If a copy of the MPL was not distributed with this              ║
+║   file, You can obtain one at https://mozilla.org/MPL/2.0/.                        ║
+║                                                                                    ║
+╚════════════════════════════════════════════════════════════════════════════════════╝
+-->
+<!DOCTYPE oor:component-data SYSTEM "component-update.dtd">
+<oor:component-data
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:oor="http://openoffice.org/2001/registry"
+  xmlns:xs="http://www.w3.org/2001/XMLSchema"
+  oor:package="org.openoffice.Office"
+  oor:name="Logging">
+  <node oor:name="Settings">
+    <node oor:name="io.github.prrvchr.gDriveOOo.Drive" oor:op="fuse">
+      <prop oor:name="DefaultHandler" oor:type="xs:string">
+        <value>com.sun.star.logging.FileHandler</value>
+      </prop>
+      <prop oor:name="LogLevel" oor:type="xs:int">
+        <value>800</value>
+      </prop>
+      <node oor:name="HandlerSettings">
+        <prop oor:name="Level" oor:type="xs:int" oor:op="fuse">
+          <value>800</value>
+        </prop>
+        <prop oor:name="MaxSize" oor:type="xs:int" oor:op="fuse">
+          <value>5</value>
+        </prop>
+        <prop oor:name="RollerURL" oor:type="xs:string" oor:op="fuse">
+          <value>$(userurl)/logs/io.github.prrvchr.gDriveOOo.Drive.log</value>
+        </prop>
+      </node>
+    </node>
+    <node oor:name="io.github.prrvchr.gDriveOOo.Replicator" oor:op="fuse">
+      <prop oor:name="DefaultHandler" oor:type="xs:string">
+        <value>io.github.prrvchr.gDriveOOo.RollerHandler</value>
+      </prop>
+      <prop oor:name="LogLevel" oor:type="xs:int">
+        <value>-2147483648</value>
+      </prop>
+      <node oor:name="HandlerSettings">
+        <prop oor:name="Level" oor:type="xs:int" oor:op="fuse">
+          <value>-2147483648</value>
+        </prop>
+        <prop oor:name="MaxSize" oor:type="xs:int" oor:op="fuse">
+          <value>5</value>
+        </prop>
+        <prop oor:name="RollerURL" oor:type="xs:string" oor:op="fuse">
+          <value>$(userurl)/logs/io.github.prrvchr.gDriveOOo.Replicator.log</value>
+        </prop>
+      </node>
+    </node>
+    <node oor:name="io.github.prrvchr.gDriveOOo.Error" oor:op="fuse">
+      <prop oor:name="DefaultHandler" oor:type="xs:string">
+        <value>io.github.prrvchr.gDriveOOo.RollerHandler</value>
+      </prop>
+      <prop oor:name="LogLevel" oor:type="xs:int">
+        <value>1000</value>
+      </prop>
+      <node oor:name="HandlerSettings">
+        <prop oor:name="Level" oor:type="xs:int" oor:op="fuse">
+          <value>1000</value>
+        </prop>
+        <prop oor:name="MaxSize" oor:type="xs:int" oor:op="fuse">
+          <value>5</value>
+        </prop>
+        <prop oor:name="RollerURL" oor:type="xs:string" oor:op="fuse">
+          <value>$(userurl)/logs/io.github.prrvchr.gDriveOOo.Error.log</value>
+        </prop>
+      </node>
+    </node>
+  </node>
+</oor:component-data>

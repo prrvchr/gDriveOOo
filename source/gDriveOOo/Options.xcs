@@ -2,25 +2,11 @@
 <!--
 ╔════════════════════════════════════════════════════════════════════════════════════╗
 ║                                                                                    ║
-║   Copyright (c) 2020-25 https://prrvchr.github.io                                  ║
+║   Copyright (c) 2020-26 https://prrvchr.github.io                                  ║
 ║                                                                                    ║
-║   Permission is hereby granted, free of charge, to any person obtaining            ║
-║   a copy of this software and associated documentation files (the "Software"),     ║
-║   to deal in the Software without restriction, including without limitation        ║
-║   the rights to use, copy, modify, merge, publish, distribute, sublicense,         ║
-║   and/or sell copies of the Software, and to permit persons to whom the Software   ║
-║   is furnished to do so, subject to the following conditions:                      ║
-║                                                                                    ║
-║   The above copyright notice and this permission notice shall be included in       ║
-║   all copies or substantial portions of the Software.                              ║
-║                                                                                    ║
-║   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,                  ║
-║   EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES                  ║
-║   OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.        ║
-║   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY             ║
-║   CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,             ║
-║   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE       ║
-║   OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.                                    ║
+║   This Source Code Form is subject to the terms of the Mozilla Public              ║
+║   License, v. 2.0. If a copy of the MPL was not distributed with this              ║
+║   file, You can obtain one at https://mozilla.org/MPL/2.0/.                        ║
 ║                                                                                    ║
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 -->
@@ -32,21 +18,46 @@
   oor:name="gDriveOOo"
   xml:lang="en-US">
   <templates>
-    <group oor:name="SettingSet">
-      <prop oor:name="Chunk" oor:type="xs:int"/>
-      <prop oor:name="Delay" oor:type="xs:int"/>
-      <prop oor:name="Retry" oor:type="xs:int"/>
+    <group oor:name="EditorSet">
+      <prop oor:name="PosSize" oor:type="oor:int-list"/>
+    </group>
+    <group oor:name="LogSet">
+      <prop oor:name="PosSize" oor:type="oor:int-list"/>
     </group>
   </templates>
   <component>
+    <prop oor:name="DisplayDirectory" oor:type="xs:string"/>
     <prop oor:name="ResetSync" oor:type="xs:short"/>
     <prop oor:name="SupportShare" oor:type="xs:boolean"/>
     <prop oor:name="SharedDocuments" oor:type="xs:boolean"/>
     <prop oor:name="SharedFolderName" oor:type="xs:string" oor:localized="true"/>
-    <prop oor:name="ReplicateTimeout" oor:type="xs:short"/>
     <prop oor:name="SynchronizePolicy" oor:type="xs:string"/>
     <prop oor:name="ResumableUpload" oor:type="xs:boolean"/>
-    <set oor:name="Settings" oor:node-type="SettingSet"/>
+    <group oor:name="Download">
+      <prop oor:name="Chunk" oor:type="xs:int"/>
+      <prop oor:name="Delay" oor:type="xs:int"/>
+      <prop oor:name="Retry" oor:type="xs:int"/>
+    </group>
+    <group oor:name="Upload">
+      <prop oor:name="Chunk" oor:type="xs:int"/>
+      <prop oor:name="Delay" oor:type="xs:int"/>
+      <prop oor:name="Retry" oor:type="xs:int"/>
+    </group>
+    <group oor:name="Replicator">
+      <prop oor:name="PosSize" oor:type="oor:int-list"/>
+      <prop oor:name="Show" oor:type="xs:boolean"/>
+      <prop oor:name="Timeout" oor:type="xs:short"/>
+    </group>
+    <group oor:name="Setup">
+      <prop oor:name="PosSize" oor:type="oor:int-list"/>
+      <prop oor:name="Update" oor:type="xs:short"/>
+    </group>
+    <group oor:name="DataBase">
+      <prop oor:name="CsvOptions" oor:type="xs:string"/>
+      <group oor:name="ConnectionInfos" oor:extensible="true"/>
+    </group>
+    <set oor:name="Editors" oor:node-type="EditorSet"/>
+    <set oor:name="Logs" oor:node-type="LogSet"/>
   </component>
 </oor:component-schema>
 

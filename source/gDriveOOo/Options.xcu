@@ -2,25 +2,11 @@
 <!--
 ╔════════════════════════════════════════════════════════════════════════════════════╗
 ║                                                                                    ║
-║   Copyright (c) 2020-25 https://prrvchr.github.io                                  ║
+║   Copyright (c) 2020-26 https://prrvchr.github.io                                  ║
 ║                                                                                    ║
-║   Permission is hereby granted, free of charge, to any person obtaining            ║
-║   a copy of this software and associated documentation files (the "Software"),     ║
-║   to deal in the Software without restriction, including without limitation        ║
-║   the rights to use, copy, modify, merge, publish, distribute, sublicense,         ║
-║   and/or sell copies of the Software, and to permit persons to whom the Software   ║
-║   is furnished to do so, subject to the following conditions:                      ║
-║                                                                                    ║
-║   The above copyright notice and this permission notice shall be included in       ║
-║   all copies or substantial portions of the Software.                              ║
-║                                                                                    ║
-║   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,                  ║
-║   EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES                  ║
-║   OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.        ║
-║   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY             ║
-║   CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,             ║
-║   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE       ║
-║   OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.                                    ║
+║   This Source Code Form is subject to the terms of the Mozilla Public              ║
+║   License, v. 2.0. If a copy of the MPL was not distributed with this              ║
+║   file, You can obtain one at https://mozilla.org/MPL/2.0/.                        ║
 ║                                                                                    ║
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 -->
@@ -31,6 +17,9 @@
   xmlns:xs="http://www.w3.org/2001/XMLSchema"
   oor:package="io.github.prrvchr"
   oor:name="gDriveOOo">
+  <prop oor:name="DisplayDirectory">
+    <value></value>
+  </prop>
   <prop oor:name="ResetSync">
     <value>0</value>
   </prop>
@@ -44,38 +33,67 @@
     <value xml:lang="en">Shared with me</value>
     <value xml:lang="fr">Partagés avec moi</value>
   </prop>
-  <prop oor:name="ReplicateTimeout">
-    <value>600</value>
-  </prop>
   <prop oor:name="SynchronizePolicy">
     <value>CLIENT_IS_MASTER</value>
   </prop>
   <prop oor:name="ResumableUpload">
     <value>true</value>
   </prop>
-  <node oor:name="Settings">
-    <node oor:name="Download" oor:op="fuse">
-      <prop oor:name="Chunk">
-        <value>262144</value>
-      </prop>
-      <prop oor:name="Delay">
-        <value>30</value>
-      </prop>
-      <prop oor:name="Retry">
+  <node oor:name="Download" oor:op="fuse">
+    <prop oor:name="Chunk">
+      <value>262144</value>
+    </prop>
+    <prop oor:name="Delay">
+      <value>30</value>
+    </prop>
+    <prop oor:name="Retry">
         <value>3</value>
-      </prop>
-    </node>
-    <node oor:name="Upload" oor:op="fuse">
-      <prop oor:name="Chunk">
-        <value>262144</value>
-      </prop>
-      <prop oor:name="Delay">
+    </prop>
+  </node>
+  <node oor:name="Upload" oor:op="fuse">
+    <prop oor:name="Chunk">
+      <value>262144</value>
+    </prop>
+    <prop oor:name="Delay">
+      <value>30</value>
+    </prop>
+    <prop oor:name="Retry">
+      <value>3</value>
+    </prop>
+  </node>
+  <node oor:name="Replicator" oor:op="fuse">
+    <prop oor:name="PosSize">
+      <value>-1 -1 -1 -1</value>
+    </prop>
+    <prop oor:name="Show">
+      <value>false</value>
+    </prop>
+    <prop oor:name="Timeout">
         <value>30</value>
+    </prop>
+  </node>
+  <node oor:name="Setup" oor:op="fuse">
+    <prop oor:name="PosSize">
+      <value>-1 -1 -1 -1</value>
+    </prop>
+    <prop oor:name="Update">
+      <value>0</value>
+    </prop>
+  </node>
+  <node oor:name="DataBase">
+    <prop oor:name="CsvOptions">
+      <value>.csv;fs=|;ignore_first=true;encoding=UTF-8;quoted=true</value>
+    </prop>
+    <node oor:name="ConnectionInfos">
+      <prop oor:name="hsqldb.default_table_type" oor:type="xs:string" oor:op="fuse">
+        <value>cached</value>
       </prop>
-      <prop oor:name="Retry">
-        <value>3</value>
+      <prop oor:name="ifexists" oor:type="xs:string" oor:op="fuse">
+        <value>true</value>
       </prop>
     </node>
   </node>
+  <node oor:name="Editors"/>
+  <node oor:name="Logs"/>
 </oor:component-data>
 
