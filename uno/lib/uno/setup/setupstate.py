@@ -29,11 +29,12 @@
 
 from ..unotool import getStringResource
 
-from ..configuration import State
+from ..config.configuration import State
+
+from ..config.configuration import g_resource
 
 from ..configuration import g_extension
 from ..configuration import g_identifier
-from ..configuration import g_resource
 
 from dataclasses import dataclass
 from dataclasses import InitVar
@@ -88,10 +89,6 @@ class SetupState:
         if self.restart:
             return 13
         return 0
-
-    @property
-    def step(self) -> int:
-        return self.code + 1
 
     def getMessage(self, ctx) -> str:
         resolver = getStringResource(ctx, g_identifier, g_resource, 'SetupState')

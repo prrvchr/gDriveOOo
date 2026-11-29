@@ -38,23 +38,23 @@ from ..unotool import getResourceLocation
 from ..unotool import getSimpleFile
 from ..unotool import getStringResource
 
-from .helper import checkAgent
-from .helper import checkExtension
-from .helper import checkPython
-from .helper import getJavaStatus
-from .helper import getJavaVersion
-from .helper import getRequirementsUrl
-from .helper import getSetupUpdateMode
+from .task.helper import checkAgent
+from .task.helper import checkExtension
+from .task.helper import checkPython
+from .task.helper import getJavaStatus
+from .task.helper import getJavaVersion
+from .task.helper import getRequirementsUrl
+from .task.helper import getSetupUpdateMode
+
+from ..config.configuration import g_resource
 
 from ..configuration import g_identifier
-from ..configuration import g_resource
 
 from threading import Timer
 
 
 class Check():
     def __init__(self, ctx, *, database=None, java=None, agent=None, python=False, extensions=None, mode=None):
-        self._ctx = ctx
         self._state = SetupState()
         self._steps = self._getCheckStep(ctx, database, java, agent, python, extensions, mode)
 
@@ -141,36 +141,60 @@ class Check():
 class SetupCheck(unohelper.Base,
                  XCallback,
                  Check):
-    def __init__(self, ctx, callback, /, database=None, java=None, agent=None, python=False, extensions=None, mode=None, progress=None, **kwargs):
+    def __init__(self, ctx, callback, /, database=None, java=None, agent=None, python=False, extensions=None, mode=None, progress=None, **kwargs):  # noqa
         Check.__init__(self, ctx, database=database, java=java, agent=agent, python=python, extensions=extensions, mode=mode)
+        self._delai = 0.1
         self._callback = callback
         self._progress = progress
         self._kwargs = kwargs
         self._resolver = getStringResource(ctx, g_identifier, g_resource, 'SetupCheck') if progress else None
         self._asyncCall = getCallBack(ctx) if callback else None
+        self._timer = None
+        self._cancelled = False
         self._step = 0
-        total = len(extensions) if extensions else 0
-        self._total = total + sum(1 for x in (database, java, java, java and agent, python) if x)
+        self._total = len(extensions) if extensions else 0
+        self._total += sum(1 for x in (database, java, java, java and agent, python) if x)
 
     def start(self):
         self._call()
 
+    def cancel(self):
+        self._cancelled = True
+        self._progress = None
+        self._callback = None
+        self._asyncCall = None
+        if self._timer:
+            self._timer.cancel()
+            self._timer = None
+
     def notify(self, _data):
         try:
+            if self._cancelled:
+                return
             if self._progress and self._step == 0:
                 self._progress.start(self._resolver.resolveString(10101), self._total)
 
             resource, args, call, *kwargs = next(self._steps)
             call(*kwargs)
+
+            if self._cancelled:
+                return
             if self._progress:
                 self._step += 1
                 self._progress.setText(self._resolver.resolveString(resource) % args)
                 self._progress.setValue(self._step)
-            Timer(0.1, self._call).start()
+            self._timer = Timer(self._delai, self._call)
+            self._timer.start()
+
         except StopIteration:
-            self._callback(self._state, **self._kwargs)
+            if self._callback:
+                self._callback(self._state, **self._kwargs)
+
         except Exception:
-            self._callback(SetupState(False), **self._kwargs)
+            if self._callback:
+                self._callback(SetupState(False), **self._kwargs)
 
     def _call(self):
-        self._asyncCall.addCallback(self, None)
+        call = self._asyncCall
+        if not self._cancelled and call is not None:
+            call.addCallback(self, None)

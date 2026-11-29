@@ -27,7 +27,7 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
-from ...unotool import Layout
+from ...unotool.layout import Layout
 
 from ...unotool import getContainerWindow
 
@@ -52,6 +52,14 @@ class SetupView():
         return self._getSetupMode().getSelectedItemPos()
 
 # OptionView setter methods
+    def dispose(self):
+        if self._layout:
+            self._layout.dispose()
+            self._layout = None
+        if self._window:
+            self._window.dispose()
+            self._window = None
+
     def initView(self, setup, update):
         self._setSetup(setup, update)
 
