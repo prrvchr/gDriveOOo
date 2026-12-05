@@ -34,19 +34,19 @@ from com.sun.star.frame import DispatchResultEvent
 
 from com.sun.star.uno import Exception as UnoException
 
-from ...database import DataBase
+from .database import DataBase
 
-from ...provider import Provider
+from .provider import Provider
 
-from ...runner.task import Task
+from .runner.task import Task
 
-from ...unotool import getNamedValue
-from ...unotool import getJobArguments
+from .unotool.helper import getNamedValue
+from .unotool.helper import getJobArguments
 
 import json
 
 
-class Replicator(Task):
+class Synchronize(Task):
     def __init__(self, ctx, callback, data):
         super().__init__(ctx, 'Replicator')
         print("Replicator.__init__() 1")
