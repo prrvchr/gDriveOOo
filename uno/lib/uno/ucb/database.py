@@ -51,7 +51,7 @@ from .dbtool.helper import getDataFromResult
 
 from .logger.helper import getLogger
 
-from .dbconfig import g_role
+from .dbtool.configuration import g_role
 
 from .configuration import g_defaultlog
 

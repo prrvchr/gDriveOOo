@@ -39,7 +39,7 @@ from .dbinit import getStaticTables
 from .dbinit import getViews
 from .dbinit import getViewPrivileges
 
-from .dbconfig import g_queries
+from .dbinit import getQueries
 
 
 class DBSetup(DBTask):
@@ -56,8 +56,8 @@ class DBSetup(DBTask):
             yield self._getstepCreateIndexes()
             yield self._getstepCreateForeignKeys()
             yield self._getstepCreateRoleAndPrivileges(getDefaultPrivileges)
-            yield self._getStepCreateFunctions(ctx, getFunctions(), g_queries)
+            yield self._getStepCreateFunctions(ctx, getFunctions(), getQueries())
             yield self._getStepCreateViews(ctx, getViews)
             yield self._getstepCreateRoleAndPrivileges(getViewPrivileges)
-            yield self._getStepCreateProcedures(ctx, getProcedures(), g_queries)
+            yield self._getStepCreateProcedures(ctx, getProcedures(), getQueries())
             self._created = not count

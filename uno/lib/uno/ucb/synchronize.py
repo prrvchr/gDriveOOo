@@ -61,10 +61,9 @@ import traceback
 class Synchronize(Task):
     def __init__(self, ctx, callback):
         try:
-            super().__init__(ctx, 'Replicator')
+            super().__init__(ctx, 'Replicator', callback)
             self._ctx = ctx
             self._users = Users()
-            self.callback = callback
             self._full = 2
             self._fullPull = False
             self._url = getDataBaseUrl(ctx)
