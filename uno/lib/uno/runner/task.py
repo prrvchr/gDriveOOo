@@ -56,7 +56,8 @@ class Task():
         return None
 
     def callback(self, success=True, error=None):
-        pass
+        if self._callback:
+            self._callback(success, error)
 
     def resolveString(self, resource, *args):
         if self._resolver.hasEntryForId(resource):

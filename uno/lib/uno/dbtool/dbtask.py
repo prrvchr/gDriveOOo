@@ -63,14 +63,14 @@ from ..unotool.helper import checkVersion
 from ..unotool.helper import getConfiguration
 from ..unotool.helper import getSimpleFile
 
-from ..dbconfig import g_catalog
-from ..dbconfig import g_schema
+from ..configuration import g_identifier
 
+from .configuration import g_catalog
 from .configuration import g_drvinfos
+from .configuration import g_schema
 from .configuration import g_version
 
 import traceback
-from gdrive.configuration import g_identifier
 
 
 class DBTask(Task):

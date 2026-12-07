@@ -51,7 +51,7 @@ g_queries = {'Users':     f'{g_catalog}.{g_schema}."Users"',        # noqa
              'Path':      f'{g_catalog}.{g_schema}."Path"',         # noqa
              'Children':  f'{g_catalog}.{g_schema}."Children"',     # noqa
              'Role':      g_role,                                   # noqa
-             'Separator': g_sep,                           # noqa
+             'Separator': g_sep,                                    # noqa
              'UcbFolder': g_ucbfolder,                              # noqa
              'UcbFile':   g_ucbfile,                                # noqa
              'UcpFolder': g_ucpfolder,                              # noqa

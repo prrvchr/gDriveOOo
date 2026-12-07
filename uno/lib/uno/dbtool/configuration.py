@@ -39,3 +39,7 @@ g_drvinfos = {'AutoIncrementCreation': lambda x: x.Value,
               'RowVersionCreation': lambda x: x.Choices,
               'TypeInfoSettings': lambda x: x.Choices,
               'TablePrivilegesSettings': lambda x: x.Choices}
+
+g_catalog = 'PUBLIC'
+g_schema = 'PUBLIC'
+g_dotcode = 183
