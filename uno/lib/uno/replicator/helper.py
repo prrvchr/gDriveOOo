@@ -36,12 +36,10 @@ from ..config.configuration import g_replicator
 import traceback
 
 
-def showReplicator(ctx, job, queue):
+def showReplicator(ctx, job, **kwargs):
     try:
         frame = findFrame(ctx, g_replicator)
-        if frame:
-            frame.getContainerWindow().toFront()
-        else:
-            ReplicatorManager(ctx, job, queue)
+        if frame is None:
+            ReplicatorManager(ctx, job, **kwargs)
     except Exception:
         print("helper.showReplicator() ERROR: %s" % traceback.format_exc())

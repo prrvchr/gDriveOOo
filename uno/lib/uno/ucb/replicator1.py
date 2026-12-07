@@ -277,7 +277,7 @@ class Replicator(Thread):
         return len(user.Token) == 0
 
     def _getReplicateTimeout(self):
-        timeout = self._config.getByName('ReplicateTimeout')
+        timeout = self._config.getByName('ReplicatorTimeout')
         return timeout
 
     def _getPolicy(self):

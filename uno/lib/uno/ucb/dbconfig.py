@@ -27,26 +27,17 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
-from .config.configuration import g_sep
-
 from .ucp.configuration import g_ucbprefix
 from .ucp.configuration import g_ucbsuffix
 
 from .ucp.configuration import g_ucbfolder
 from .ucp.configuration import g_ucbfile
 
+from .config.configuration import g_sep
+
 from .configuration import g_ucpfolder
 
 # DataSource configuration
-g_protocol = 'juda:hsqldb:'
-g_folder = 'hsqldb'
-g_path = 'hsqldb'
-g_jar = 'hsqldb.jar'
-g_class = 'org.hsqldb.jdbcDriver'
-g_options = ';hsqldb.default_table_type=cached;ifexists=false'
-g_shutdown = ';shutdown=true'
-g_csv = '%s.csv;fs=|;ignore_first=true;encoding=UTF-8;quoted=true'
-g_version = '2.7.4'
 g_role = 'FrontOffice'
 
 g_catalog = 'PUBLIC'
@@ -66,10 +57,3 @@ g_queries = {'Users':     f'{g_catalog}.{g_schema}."Users"',        # noqa
              'UcpFolder': g_ucpfolder,                              # noqa
              'Prefix':    g_ucbprefix,                              # noqa
              'Suffix':    g_ucbsuffix}                              # noqa
-
-# XXX: If we want to be able to create DataBase we need to get some
-# XXX: DriverPropertyInfo from the driver. Here is the necessary information
-g_drvinfos = {'AutoIncrementCreation': lambda x: x.Value,
-              'RowVersionCreation': lambda x: x.Choices,
-              'TypeInfoSettings': lambda x: x.Choices,
-              'TablePrivilegesSettings': lambda x: x.Choices}

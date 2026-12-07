@@ -47,8 +47,9 @@ from .dbqueries import getSqlQuery
 
 from .config.configuration import g_sep
 
+from .dbtool.configuration import g_folder
+
 from .dbconfig import g_catalog
-from .dbconfig import g_folder
 from .dbconfig import g_schema
 from .dbconfig import g_role
 from .dbconfig import g_queries

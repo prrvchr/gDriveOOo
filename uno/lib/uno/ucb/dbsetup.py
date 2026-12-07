@@ -44,14 +44,14 @@ from .dbconfig import g_queries
 
 class DBSetup(DBTask):
     def __init__(self, ctx, user='', pwd=''):
-        super().__init__(ctx, getDataBasePath(ctx), getDataBaseName(), user, pwd)
+        super().__init__(ctx, getDataBasePath(ctx), getDataBaseName(), user, pwd, ifexist='false', shutdown='true')
 
     def _getSetupSteps(self, ctx, count=False):
         yield self._getStepCreateStaticTables(getStaticTables())
         if count or self._statics:
             yield self._getStepCreateStaticIndexes()
             yield self._getStepCreateStaticForeignKeys(getForeignKeys())
-            yield self._getStepSetStaticTable()
+            yield self._getStepSetStaticTable(ctx)
             yield self._getStepCreateTables()
             yield self._getstepCreateIndexes()
             yield self._getstepCreateForeignKeys()
