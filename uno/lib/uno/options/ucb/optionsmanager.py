@@ -41,6 +41,8 @@ from .setup.setuphandler import SetupHandler
 
 from .setup.setupmanager import SetupManager
 
+from ..config.restart import Restart
+
 from ..runner.listener import DispatchListener
 
 from ..setup.setupcheck import SetupCheck
@@ -64,13 +66,15 @@ class OptionsManager():
     def __init__(self, ctx, window, logger):
         self._ctx = ctx
         self._logger = logger
+        self._state = None
         self._checker = None
         self._disposed = False
         self._java = g_extension, g_java, g_script
         self._agent = g_service, g_protocol, g_agent
         self._model = OptionsModel(ctx)
         self._view = OptionsView(ctx, window)
-        self._manager = OptionManager(ctx, self._view.getFrame(), logger, self._model.getConfig())
+        self._restart = Restart(self.onRestartChanged)
+        self._manager = OptionManager(ctx, self._view.getFrame(), logger, self._restart, self._model.getConfig())
         self._setup = SetupManager(ctx, self._view.getSetup(), SetupHandler(self), self._model.getConfig())
         self._listener = OptionsListener(self)
         window.addEventListener(self._listener)
@@ -79,23 +83,31 @@ class OptionsManager():
         self._view.getLayout().addLayout(self._manager.getLayout()).addLayout(self._setup.getLayout())
         self._logger.logr(INFO, 50101)
 
+    def onRestartChanged(self, needed: bool):
+        if self._disposed or self._state is None:
+            return
+        self._view.refreshView(*self._model.getRefreshData(self._state, needed))
+
     def init(self, state):
         self._checker = None
         if self._disposed:
             return
+        self._state = state
         self._setup.init()
         self._manager.init(state)
-        self._view.initView(*self._model.getRefreshData(state))
+        self._view.initView(*self._model.getRefreshData(state, self._restart.needed))
         self._logger.logr(INFO, 50201)
 
     def refresh(self, state):
         self._checker = None
         if self._disposed:
             return
+        self._state = state
         self._manager.refresh(state)
-        self._view.refreshView(*self._model.getRefreshData(state))
+        self._view.refreshView(*self._model.getRefreshData(state, self._restart.needed))
 
     def loadSetting(self):
+        self._restart.reset()
         self._loadView(self.init)
 
     def closeSetup(self):
@@ -109,12 +121,14 @@ class OptionsManager():
             self._checker.cancel()
         changed = self._setup.saveSetting()
         changed |= self._manager.saveSetting()
+        self._restart.commit()
         self._logger.logr(INFO, 50301 + int(changed))
 
     def dispose(self, window):
         if self._disposed:
             return
         self._disposed = True
+        self._restart.dispose()
         self._setup.dispose()
         self._manager.dispose()
         self._view.dispose()

@@ -45,8 +45,9 @@ class OptionsModel():
     def getConfig(self):
         return self._config
 
-    def getRefreshData(self, state):
-        return state.getMessage(self._ctx), self._getLink(state.code)
+    def getRefreshData(self, state, restart):
+        code = 13 if state.code == 0 and restart else state.code
+        return state.getMessage(self._ctx, code), self._getLink(code)
 
 # OptionsModel private getter methods
     def _getLink(self, code):
