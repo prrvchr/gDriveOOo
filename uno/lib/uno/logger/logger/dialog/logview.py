@@ -77,7 +77,7 @@ class LogView():
         self._initButton(info, enabled)
         self._getLevel().selectItemPos(index, True)
         self._initMaxSize(maxsize, enabled)
-        self._setRestartMsg(msg)
+        self.setRestartMsg(msg)
 
     def toFront(self):
         self._frame.getContainerWindow().toFront()
@@ -92,7 +92,10 @@ class LogView():
             self._layout.updateControl(control)
         self._refreshLog(control, self._length)
         if not state:
-            self._setRestartMsg(msg)
+            self.setRestartMsg(msg)
+
+    def setRestartMsg(self, msg):
+        self._getRestartMsg().Text = msg
 
     def setLogger(self, text, reset):
         if reset:
@@ -145,9 +148,6 @@ class LogView():
 
     def _getRows(self):
         yield self._getMaxSizeLabel(), self._getLevelLabel()
-
-    def _setRestartMsg(self, msg):
-        self._getRestartMsg().Text = msg
 
     def _initButton(self, info, enabled):
         self._getLogInfo().Model.Enabled = info

@@ -38,6 +38,7 @@ from ..configuration import g_identifier
 
 from dataclasses import dataclass
 from dataclasses import InitVar
+from typing import Optional
 
 
 @dataclass
@@ -90,6 +91,6 @@ class SetupState:
             return 13
         return 0
 
-    def getMessage(self, ctx) -> str:
+    def getMessage(self, ctx, code: Optional[int] = None) -> str:
         resolver = getStringResource(ctx, g_identifier, g_resource, 'SetupState')
-        return resolver.resolveString(self.code).format(extension=g_extension)
+        return resolver.resolveString(self.code if code is None else code).format(extension=g_extension)

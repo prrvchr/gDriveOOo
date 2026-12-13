@@ -41,11 +41,11 @@ from .setup.setuphandler import SetupHandler
 
 from .setup.setupmanager import SetupManager
 
+from ..config.restart import Restart
+
 from ..runner.listener import DispatchListener
 
 from ..setup.setupcheck import SetupCheck
-
-from ..config.configuration import State
 
 from ..setup.helper import getSetupListener
 from ..setup.helper import removeSetupListener
@@ -66,6 +66,7 @@ class OptionsManager():
     def __init__(self, ctx, window, logger, url=None):
         self._ctx = ctx
         self._logger = logger
+        self._state = None
         self._checker = None
         self._disposed = False
         self._java = g_extension, g_java, g_script
@@ -73,7 +74,8 @@ class OptionsManager():
         self._extensions = getExtensions()
         self._model = OptionsModel(ctx, url)
         self._view = OptionsView(ctx, window)
-        self._manager = OptionManager(ctx, self._view.getFrame(), self._model.getConfig())
+        self._restart = Restart(self.onRestartChanged)
+        self._manager = OptionManager(ctx, self._view.getFrame(), self._restart, self._model.getConfig())
         self._setup = SetupManager(ctx, self._view.getSetup(), SetupHandler(self), self._model.getConfig())
         self._listener = OptionsListener(self)
         window.addEventListener(self._listener)
@@ -82,13 +84,19 @@ class OptionsManager():
         self._loadView(self.init)
         self._logger.logr(INFO, 40101)
 
+    def onRestartChanged(self, needed: bool):
+        if self._disposed or self._state is None:
+            return
+        self._view.refreshView(*self._model.getRefreshData(self._state, needed))
+
     def init(self, state):
         self._checker = None
         if self._disposed:
             return
+        self._state = state
         self._setup.init()
         self._manager.init(state)
-        self._view.refreshView(*self._model.getRefreshData(state))
+        self._view.refreshView(*self._model.getRefreshData(state, self._restart.needed))
         if state.java:
             version = self._model.getDriverVersion(self._logger, self._getConfigApiLevel())
             self._view.setDriverVersion(version)
@@ -98,13 +106,15 @@ class OptionsManager():
         self._checker = None
         if self._disposed:
             return
+        self._state = state
         self._manager.refresh(state)
-        self._view.refreshView(*self._model.getRefreshData(state))
+        self._view.refreshView(*self._model.getRefreshData(state, self._restart.needed))
 
     def dispose(self, window):
         if self._disposed:
             return
         self._disposed = True
+        self._restart.dispose()
         self._manager.dispose()
         self._setup.dispose()
         self._view.dispose()
@@ -128,12 +138,12 @@ class OptionsManager():
         if self._checker:
             self._checker.cancel()
         changed = self._setup.saveSetting()
-        changed, reboot = self._manager.saveSetting(changed)
-        if reboot:
-            State.restart = True
-        self._logger.logr(INFO, 40301 + int(changed or reboot))
+        changed |= self._manager.saveSetting()
+        self._restart.commit()
+        self._logger.logr(INFO, 40301 + int(changed))
 
     def loadSetting(self):
+        self._restart.reset()
         self._loadView(self.init)
 
     def dispatchFinished(self, _notification):
