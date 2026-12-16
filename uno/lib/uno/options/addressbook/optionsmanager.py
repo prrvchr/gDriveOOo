@@ -47,9 +47,16 @@ from ..runner.listener import DispatchListener
 
 from ..setup.setupcheck import SetupCheck
 
-from ..setup.helper import getSetupListener
-from ..setup.helper import removeSetupListener
+from ..setup.setupjob import SetupJob
+
+from ..setup.setupstate import SetupState
+
+from ..editor.helper import showEditor
+
+from ..setup.helper import getRequirementsUrl
 from ..setup.helper import showSetup
+
+from ..setup.task.helper import validateRequirements
 
 from ..helper import getExtensions
 
@@ -78,16 +85,12 @@ class OptionsManager():
         self._setup = SetupManager(ctx, self._view.getSetup(), SetupHandler(self), self._model.getConfig())
         self._listener = OptionsListener(self)
         window.addEventListener(self._listener)
-        self._slistener = getSetupListener(ctx, self)
+        SetupJob.addObserver(self.onSetupClosed)
         self._loadView(self.init)
         self._view.getLayout().addLayout(self._manager.getLayout()).addLayout(self._setup.getLayout())
         self._logger.logr(INFO, 40101)
 
-    def onRestartChanged(self, needed: bool):
-        if self._disposed or self._state is None:
-            return
-        self._view.refreshView(*self._model.getRefreshData(self._state, needed))
-
+# OptionsManager callback methods
     def init(self, state):
         self._checker = None
         if self._disposed:
@@ -106,6 +109,51 @@ class OptionsManager():
         self._manager.refresh(state)
         self._view.refreshView(*self._model.getRefreshData(state, self._restart.needed))
 
+    def onRestartChanged(self, needed: bool):
+        if self._disposed or self._state is None:
+            return
+        self._view.refreshView(*self._model.getRefreshData(self._state, needed))
+
+    def onSetupClosed(self, state=None):
+        if self._disposed:
+            return
+        if state:
+            self.refresh(state)
+        else:
+            self._loadView(self.refresh)
+
+    def dispatchFinished(self, notification):
+        if self._disposed:
+            return
+        if notification.Result:
+            self.refresh(SetupState(*notification.Result))
+        else:
+            self._loadView(self.refresh)
+
+    def dispose(self, window):
+        if self._disposed:
+            return
+        self._disposed = True
+        SetupJob.removeObserver(self.onSetupClosed)
+        self._restart.dispose()
+        self._manager.dispose()
+        self._setup.dispose()
+        self._view.dispose()
+        window.removeEventListener(self._listener)
+
+# OptionsManager setter methods
+    def showSetup(self):
+        mode = self._setup.getSetupMode()
+        showSetup(self._ctx, Dispatch=DispatchListener(self), Mode=mode)
+
+    def showEditor(self):
+        showEditor(self._ctx, validator=validateRequirements, Url=getRequirementsUrl(self._ctx))
+
+# OptionsManager methods called by OptionsHandler
+    def loadSetting(self):
+        self._restart.reset()
+        self._loadView(self.init)
+
     def saveSetting(self):
         if self._checker:
             self._checker.cancel()
@@ -114,38 +162,7 @@ class OptionsManager():
         self._restart.commit()
         self._logger.logr(INFO, 40301 + int(changed))
 
-    def loadSetting(self):
-        self._restart.reset()
-        self._loadView(self.init)
-
-    def closeSetup(self):
-        self._slistener = None
-        if self._disposed:
-            return
-        self._loadView(self.refresh)
-
-    def dispose(self, window):
-        if self._disposed:
-            return
-        self._disposed = True
-        self._restart.dispose()
-        self._manager.dispose()
-        self._setup.dispose()
-        self._view.dispose()
-        window.removeEventListener(self._listener)
-        if self._slistener:
-            removeSetupListener(self._ctx, self._slistener)
-            self._slistener = None
-
-    def showSetup(self):
-        mode = self._setup.getSetupMode()
-        showSetup(self._ctx, Dispatch=DispatchListener(self), Mode=mode)
-
-    def dispatchFinished(self, _notification):
-        if self._disposed:
-            return
-        self._loadView(self.refresh)
-
+# OptionsManager private setter methods
     def _loadView(self, callback):
         if self._disposed:
             return

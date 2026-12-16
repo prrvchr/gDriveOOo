@@ -124,7 +124,7 @@ class LogManager():
             self._custom = None
         self._model.removeChangeListener()
         Restart.removeObserver(self.onRestartChanged)
-        self._model.savePosSize(self._view.getWindowPosSize())
+        self._model.saveWindowPosSize(self._view.getWindowPosSize())
         if self._job:
             self._job.removeManager(self._model.getLoggerName())
         if self._dispatch:

@@ -38,7 +38,6 @@ from com.sun.star.util.MeasureUnit import APPFONT
 from ...unotool.layout import Layout
 
 from ...unotool.helper import getContainerWindow
-from ...unotool.helper import getDesktop
 from ...unotool.helper import getTopWindow
 from ...unotool.helper import getWindowPosSize
 from ...unotool.helper import setWindowPosSize
@@ -115,10 +114,9 @@ class LogView():
         if self._layout:
             self._layout.dispose()
             self._layout = None
-        if not self.isModal():
+        if self._frame:
             self._frame.setComponent(None, None)
             self._frame.getContainerWindow().dispose()
-            getDesktop(self._ctx).getFrames().remove(self._frame)
             self._frame = None
 
 # LogView private methods

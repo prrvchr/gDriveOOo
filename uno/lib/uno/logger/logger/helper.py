@@ -46,7 +46,6 @@ from ..unotool.helper import getConfiguration
 from ..unotool.helper import getLastNamedParts
 from ..unotool.helper import getPathSubstitution
 from ..unotool.helper import getResourceLocation
-from ..unotool.helper import getStreamSequence
 
 from ..config.configuration import g_roller
 from ..config.configuration import g_sep
@@ -85,10 +84,6 @@ def getLoggerPath(ctx, url, name):
 def showLogger(ctx, listener=None, /, **kwargs):  # noqa
     url = f'vnd.sun.star.job:service={g_identifier}.Logger'
     executeDesktopDispatch(ctx, url, listener, **kwargs)
-
-
-def getLoggerContent(sf, url):
-    return getStreamSequence(sf.openFileRead(url)).value.decode('utf-8')
 
 
 def getLoggerUrl(ctx, name):
