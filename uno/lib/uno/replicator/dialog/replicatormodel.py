@@ -43,22 +43,35 @@ class ReplicatorModel():
         self._config = getConfiguration(ctx, g_identifier, True)
         self._resolver = getStringResource(ctx, g_identifier, 'dialogs', 'Replicator')
         self._resources = {'Title': 'Replicator.Title',
-                           'Label': 'Replicator.Label1.Label.%s',
-                           'Button': 'Replicator.CommandButton2.Label.%s'}
+                           'Label': 'Replicator.Label1.Label.%s'}
+
+    @property
+    def _show(self):
+        return self._config.getByName('ReplicatorShow')
+
+    @_show.setter
+    def _show(self, show):
+        self._config.replaceByName('ReplicatorShow', show)
 
 # ReplicatorModel getter methods
     def getViewData(self):
-        return self._getDialogPosition(), self._getDialogTitle()
+        return self._getDialogPosition(), self._show, self._getDialogTitle()
+
+    def getDelay(self):
+        return self._config.getByName('ReplicatorDelay')
 
     def getLabelState(self, state):
         return self._getLabelState(state)
 
-    def getLogState(self, state):
-        return self._getLogState(state), state
-
 # ReplicatorModel setter methods
     def savePosSize(self, possize):
         saveWindowPosSize(self._config, possize, 'ReplicatorPosSize')
+
+    def saveSetting(self, show):
+        if show != self._show:
+            self._show = show
+        if self._config.hasPendingChanges():
+            self._config.commitChanges()
 
 # ReplicatorModel private getter methods
     def _getDialogPosition(self):
@@ -71,8 +84,4 @@ class ReplicatorModel():
 
     def _getLabelState(self, state):
         resource = self._resources.get('Label') % state
-        return self._resolver.resolveString(resource)
-
-    def _getLogState(self, state):
-        resource = self._resources.get('Button') % state
         return self._resolver.resolveString(resource)

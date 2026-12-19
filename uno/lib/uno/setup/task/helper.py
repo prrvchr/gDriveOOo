@@ -181,7 +181,7 @@ def getJavaVersion(ctx, extension, java, script, error=False):
 def checkAgent(ctx, service, url, agent):
     driver = createService(ctx, service)
     if driver:
-        properties = getPropertyValueSet({agent: True})
+        properties = getPropertyValueSet(**{agent: True})
         for info in driver.getPropertyInfo(url, properties):
             if info.Name == agent and info.Value != 'false':
                 return 0
