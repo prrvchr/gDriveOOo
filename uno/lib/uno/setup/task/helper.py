@@ -111,7 +111,7 @@ def getRequirement(requirement):
 
 
 def getSetupUpdateMode(ctx, identifier):
-    return getConfiguration(ctx, identifier).getByName('SetupUpdate')
+    return getConfiguration(ctx, identifier).getByHierarchicalName('Setup/Update')
 
 
 def checkExtension(ctx, identifier, _, minimum):
