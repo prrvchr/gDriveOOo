@@ -33,7 +33,6 @@ from ...unotool.indicator import Factory as Indicator
 from ...unotool.layout import Layout
 
 from ...unotool.helper import getContainerWindow
-from ...unotool.helper import getDesktop
 from ...unotool.helper import getTopWindow
 from ...unotool.helper import getWindowPosSize
 from ...unotool.helper import setWindowPosSize
@@ -90,10 +89,12 @@ class ReplicatorView():
 
     def dispose(self):
         print("ReplicatorView.dispose()")
+        if self._layout:
+            self._layout.dispose()
+            self._layout = None
         if self._frame:
             self._frame.setComponent(None, None)
             self._frame.getContainerWindow().dispose()
-            getDesktop(self._ctx).getFrames().remove(self._frame)
             self._frame = None
 
     def enableButtons(self, enabled):

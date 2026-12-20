@@ -33,6 +33,8 @@ from ..runner.error import RunnerException
 
 from ..runner.task import Task
 
+from ..setup.setupstate import SetupState
+
 from .dbinit import createStaticTables
 from .dbinit import createStaticIndexes
 from .dbinit import createStaticForeignKeys
@@ -98,9 +100,9 @@ class DBTask(Task):
     def getPath(self):
         return self._odb
 
-    def withCallback(self, callback, state):
+    def withCallback(self, callback, state=None):
         self._callback = callback
-        self._state = state
+        self._state = state if state else SetupState(database=False)
         return self
 
     def getHeader(self, **kwargs):
