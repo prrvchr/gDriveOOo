@@ -77,9 +77,9 @@ class Wizard(unohelper.Base,
         self._controller = None
         self._closed = False
         self._model = WizardModel(ctx)
-        self._listener = CloseListener(self)
+        self._closelistener = None if modal else CloseListener(self)
         title = self._model.getRoadmapTitle()
-        self._view = WizardView(ctx, WindowHandler(self), self._listener, parent, modal, title, resize, possize)
+        self._view = WizardView(ctx, WindowHandler(self), self._closelistener, parent, modal, title, resize, possize)
         self._view.addItemListener(ItemListener(self))
         self._model.setRoadmapModel(self._view.getRoadmapModel())
 
@@ -88,8 +88,8 @@ class Wizard(unohelper.Base,
         self._queryClosing(ownership)
 
     def notifyClosing(self, source):
-        if self._listener:
-            source.removeCloseListener(self._listener)
+        if self._closelistener:
+            source.removeCloseListener(self._closelistener)
         self._dispose()
 
 # XWizard
@@ -178,11 +178,10 @@ class Wizard(unohelper.Base,
         if not self._isCurrentPathSet():
             self._initPath(0, False)
         self._initPage()
-        if self._view.isModal():
-            status = self._view.execute()
-            self._dispose()
-        else:
-            status = OK
+        if not self._view.isModal():
+            return
+        status = self._view.execute()
+        self._dispose()
         return status
 
 # XInitialization
@@ -223,17 +222,18 @@ class Wizard(unohelper.Base,
         else:
             self._tryToClose()
 
-# AsyncJob pure Python methods
+# Indicator pure Python methods
     def getLayout(self):
         return self._view.getLayout()
 
     def getFrame(self):
         return self._view.getFrame()
 
+# JobManager pure Python methods
     def wakeUp(self):
         self._view.toFront()
 
-    def close(self):
+    def terminate(self, _desktop):
         self._view.close()
 
 # Wizard private getter methods
