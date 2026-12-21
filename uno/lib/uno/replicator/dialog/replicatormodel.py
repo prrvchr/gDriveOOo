@@ -59,15 +59,15 @@ class ReplicatorModel():
     def getViewData(self):
         return self._getDialogPosition(), self._show, self._getDialogTitle()
 
-    def getDelay(self):
-        return self._config.getByHierarchicalName('Replicator/Delay')
+    def getTimeout(self):
+        return self._config.getByHierarchicalName('Replicator/Timeout')
 
     def getLabelState(self, state):
         return self._getLabelState(state)
 
 # ReplicatorModel setter methods
     def savePosSize(self, possize):
-        saveWindowPosSize(self._config, self._config.Replicator, possize)
+        saveWindowPosSize(self._config, possize, 'Replicator')
 
     def saveSetting(self, show):
         if show != self._show:
