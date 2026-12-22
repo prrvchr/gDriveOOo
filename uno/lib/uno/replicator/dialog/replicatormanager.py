@@ -37,11 +37,9 @@ from .replicatormodel import ReplicatorModel
 
 from .replicatorview import ReplicatorView
 
-from .replicatorhandler import CloseListener
+from .replicatorhandler import ReplicatorListener
 
 from .replicatorhandler import ReplicatorHandler
-
-from ...lib.users import Users
 
 from ...logger.logwrapper import LogWrapper
 
@@ -68,9 +66,10 @@ from threading import Timer
 
 
 class ReplicatorManager(JobManager):
-    def __init__(self, ctx, job, dispatch=None, **_kwargs):
+    def __init__(self, ctx, job, users=None, dispatch=None, **_kwargs):
         super().__init__(ctx)
         self._job = job
+        self._users = users
         self._dispatch = dispatch
         self._model = ReplicatorModel(ctx)
         self._running = False
@@ -78,8 +77,8 @@ class ReplicatorManager(JobManager):
         self._cancel = Cancel()
         self._timer = None
         self._indicator = None
-        self._closelistener = CloseListener(ctx, self)
-        self._view = ReplicatorView(ctx, ReplicatorHandler(ctx, self), self._closelistener, *self._model.getViewData())
+        self._listener = ReplicatorListener(ctx, self)
+        self._view = ReplicatorView(ctx, ReplicatorHandler(ctx, self), self._listener, *self._model.getViewData())
         self._logger = LogWrapper(ctx, g_synclog, 'Replicator')
         self._callback = CallBack(self._startReplicator)
         self._asyncCall = getCallBack(ctx)
@@ -115,7 +114,7 @@ class ReplicatorManager(JobManager):
         self._dispose()
 
     def notifyClosing(self, source):
-        source.removeCloseListener(self._closelistener)
+        source.removeCloseListener(self._listener)
         self._view.dispose()
         if self._desktop:
             desktop = self._desktop
@@ -146,7 +145,7 @@ class ReplicatorManager(JobManager):
             if self._pending:
                 self._pending = False
                 self._call()
-            elif Users().hasSession():
+            elif self._users.hasSession():
                 self._timer = Timer(self._model.getTimeout(), self._call)
                 self._timer.daemon = True
                 self._timer.start()
@@ -156,14 +155,15 @@ class ReplicatorManager(JobManager):
     def _startReplicator(self):
         if self._running or self._cancel.isSet():
             return
-        if not Users().hasSession():
+        print("ReplicatorManager._startReplicator() users: %s" % (self._users, ))
+        if not self._users.hasSession():
             self.closeReplicator()
             return
         self._running = True
         self._cancelTimer()
         self._view.setLabelState(self._model.getLabelState(1))
         self._indicator = self._view.getIndicator()
-        task = Synchronize(self._ctx, self.onReplicatorEnd, self._logger)
+        task = Synchronize(self._ctx, self.onReplicatorEnd, self._users, self._logger)
         runner = Runner(self._ctx, task, self._cancel, self._indicator, self._logger)
         runner.start()
 

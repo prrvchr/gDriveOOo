@@ -27,12 +27,16 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
+from .replicatorjob import ReplicatorJob
+
 from ..unotool.helper import executeDesktopDispatch
 
 from ..config.configuration import g_jobservice
 from ..config.configuration import g_replicator
 
 
-def startReplicator(ctx, listener=None, /, **kwargs):  # noqa
+def startReplicator(ctx, listener=None, /, users=None, **kwargs):  # noqa
+    if users is not None:
+        kwargs['Users'] = ReplicatorJob.registerArguments(users)
     url = g_jobservice + g_replicator
     executeDesktopDispatch(ctx, url, listener, **kwargs)

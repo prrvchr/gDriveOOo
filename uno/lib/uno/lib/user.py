@@ -38,7 +38,10 @@ class User:
         raise NotImplementedError
 
     def hasSession(self):
-        return True
+        raise NotImplementedError
+
+    def clearSession(self):
+        pass
 
     def isDisposed(self):
         return self._disposed

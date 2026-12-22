@@ -59,6 +59,8 @@ from com.sun.star.ucb import XContentCreator
 from com.sun.star.logging.LogLevel import INFO
 from com.sun.star.logging.LogLevel import SEVERE
 
+from .users import Users
+
 from ..unotool.unolib import PropertySetInfo
 
 from ..unotool.helper import getNamedValue
@@ -236,15 +238,12 @@ class Content(unohelper.Base,
             self._logger.logr(SEVERE, 110502, e.__class__.__name__, traceback.format_exc())
 
     def getContentType(self):
-        print("Content.getContentType() 1")
         return self._metadata.get('ContentType')
 
     def addContentEventListener(self, listener):
-        print("Content.addContentEventListener() 1")
         self._contentListeners.append(listener)
 
     def removeContentEventListener(self, listener):
-        print("Content.removeContentEventListener() 1")
         if listener in self._contentListeners:
             self._contentListeners.remove(listener)
 
@@ -287,6 +286,7 @@ class Content(unohelper.Base,
                 sink = hasInterface(iput, 'com.sun.star.io.XActiveDataSink')
                 stream = hasInterface(iput, 'com.sun.star.io.XActiveDataStreamer')
                 if not isreadonly and stream:
+                    Users().registerUrl(self._ctx, self._user, self._identifier)
                     iput.setStream(sf.openFileReadWrite(url))
                 elif sink:
                     iput.setInputStream(sf.openFileRead(url))
@@ -315,8 +315,10 @@ class Content(unohelper.Base,
                     self._metadata['MediaType'] = mediatype
 
             if self._user.insertNewContent(self._authority, self._metadata):
-                # Need to consum the new Identifier if needed...
+                # Need to consume the new Identifier if needed...
                 self._user.deleteNewIdentifier(self.Id)
+                if self.IsDocument:
+                    Users().registerUrl(self._ctx, self._user, self._identifier)
 
         elif command.Name == 'transfer':
             # see github/libreoffice/ucb/source/core/ucbcmds.cxx
@@ -356,6 +358,8 @@ class Content(unohelper.Base,
             size = sf.getSize(target)
             self._logger.logr(INFO, 110205, self._identifier, size)
             self._user.updateContent(itemid, 'Size', size)
+            url = self._user.getContentIdentifier(self._authority, self.Path, newtitle)
+            Users().registerUrl(self._ctx, self._user, url)
             if move:
                 # TODO: must delete object
                 pass

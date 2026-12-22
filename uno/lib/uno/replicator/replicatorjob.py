@@ -34,4 +34,7 @@ from ..unotool.jobasync import JobAsync
 
 class ReplicatorJob(JobAsync):
     def _createManager(self, ctx, **kwargs):
+        token = kwargs.pop('users', None)
+        if token:
+            kwargs['users'] = self.popArguments(token)
         return ReplicatorManager(ctx, self, **kwargs)

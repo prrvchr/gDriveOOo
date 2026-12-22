@@ -81,7 +81,6 @@ class ReplicatorView():
         self._frame.close(True)
 
     def dispose(self):
-        print("ReplicatorView.dispose()")
         if self._indicator:
             self._indicator.dispose()
             self._indicator = None

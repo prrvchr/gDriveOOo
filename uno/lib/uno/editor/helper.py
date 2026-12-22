@@ -36,7 +36,7 @@ from ..config.configuration import g_jobservice
 
 
 def showEditor(ctx, listener=None, /, validator=None, **kwargs):  # noqa
-    if validator:
-        kwargs['Arguments'] = EditorJob.registerArguments(validator)
+    if validator is not None:
+        kwargs['Validator'] = EditorJob.registerArguments(validator)
     url = g_jobservice + g_editor
     executeDesktopDispatch(ctx, url, listener, **kwargs)

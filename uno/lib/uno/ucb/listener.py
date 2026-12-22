@@ -29,6 +29,8 @@
 
 import unohelper
 
+from com.sun.star.document import XDocumentEventListener
+
 from com.sun.star.frame import XTerminateListener
 
 from com.sun.star.util import XCloseListener
@@ -70,3 +72,22 @@ class CloseListener(unohelper.Base,
 
     def disposing(self, source):
         pass
+
+
+class DocumentListener(unohelper.Base,
+                       XDocumentEventListener):
+    def __init__(self, users):
+        self._users = users
+
+    # XDocumentEventListener
+    def documentEventOccured(self, event):
+        name = event.EventName
+        if name not in ('OnLoadFinished', 'OnSaveAsDone', 'OnPrepareUnload'):
+            return
+        if name == 'OnPrepareUnload':
+            self._users.onDocumentClosed(event.Source)
+        else:
+            self._users.onDocumentLoaded(event.Source)
+
+    def disposing(self, _event):
+        self._users = None

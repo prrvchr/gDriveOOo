@@ -31,8 +31,6 @@ import unohelper
 
 from com.sun.star.awt import XContainerWindowEventHandler
 
-from com.sun.star.frame import XTerminateListener2
-
 from com.sun.star.util import XCloseListener
 
 from ...logger.decorator import log_exception
@@ -61,8 +59,8 @@ class ReplicatorHandler(unohelper.Base,
                 'CloseReplicator')
 
 
-class CloseListener(unohelper.Base,
-                    XCloseListener):
+class ReplicatorListener(unohelper.Base,
+                         XCloseListener):
     def __init__(self, ctx, manager):
         self._ctx = ctx
         self._manager = manager
@@ -75,27 +73,6 @@ class CloseListener(unohelper.Base,
     @log_exception(60201, basename='Replicator')
     def notifyClosing(self, event):
         self._manager.notifyClosing(event.Source)
-
-    def disposing(self, _event):
-        self._manager = None
-
-
-class TerminateListener(unohelper.Base,
-                        XTerminateListener2):
-    def __init__(self, ctx, manager):
-        self._ctx = ctx
-        self._manager = manager
-
-    # XTerminateListener2
-    def cancelTermination(self, _event):
-        pass
-
-    @log_exception(70101, basename='Replicator')
-    def queryTermination(self, event):
-        self._manager.queryTermination(event.Source)
-
-    def notifyTermination(self, _event):
-        pass
 
     def disposing(self, _event):
         self._manager = None

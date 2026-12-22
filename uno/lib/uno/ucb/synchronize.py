@@ -45,8 +45,6 @@ from .runner.task import Task
 
 from .unotool.resource import Resource
 
-from .lib.users import Users
-
 from .dbtool.helper import currentDateTimeInTZ
 from .dbtool.helper import getDateTimeToString
 
@@ -64,12 +62,12 @@ from time import sleep
 
 
 class Synchronize(Task):
-    def __init__(self, ctx, callback, logger):
+    def __init__(self, ctx, callback, users, logger):
         super().__init__(ctx, 'Synchronize', callback)
         self._ctx = ctx
+        self._users = users
         self._logger = logger
         self._cls = 'Replicator'
-        self._users = Users()
         self._full = 2
         self._fullPull = False
         self._url = getDataBaseUrl(ctx)
@@ -125,6 +123,7 @@ class Synchronize(Task):
                 yield from self._getPushSteps(user, end)
                 yield (10701, (user.Name,), self._execPullUser, user)
                 yield (10703, (user.Name,), self._noop)
+            user.resetSync()
             yield (10402, (user.Name,), self._noop)
 
     def _getPushSteps(self, user, end):
@@ -176,7 +175,6 @@ class Synchronize(Task):
         self._log(INFO, 10803, user.Name, count2, download2, pages2, token)
         self._provider.initUser(user, token)
         user.TimeStamp = currentDateTimeInTZ()
-        user.releaseLock()
         self._fullPull = True
 
     def _execPullUser(self, user):
