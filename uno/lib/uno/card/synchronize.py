@@ -37,16 +37,14 @@ from .runner.task import Task
 
 from .unotool.resource import Resource
 
-from .lib.users import Users
-
 from time import sleep
 
 
 class Synchronize(Task):
-    def __init__(self, ctx, callback, logger):
+    def __init__(self, ctx, callback, users, logger):
         super().__init__(ctx, 'Synchronize', callback)
         self._logger = logger
-        self._users = Users()
+        self._users = users
         self._snapshot = []
         self._database = None
         self._provider = None

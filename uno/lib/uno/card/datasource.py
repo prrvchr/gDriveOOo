@@ -127,7 +127,7 @@ class DataSource():
         # User and/or AddressBooks has been initialized and the connection to the database is done...
         # We can start the database replication in a background task.
         connection.addEventListener(EventListener(name, session, self.closeConnection))
-        startReplicator(self._ctx)
+        startReplicator(self._ctx, users=self._users)
         return connection
 
     def _getUserInfos(self, user):
