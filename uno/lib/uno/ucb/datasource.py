@@ -44,32 +44,20 @@ from .ucp.users import Users
 
 from .listener import DocumentListener
 
-from .setup.setupcheck import Check
-
 from .replicator.helper import startReplicator
 
 from .oauth20.oauth2core import getOAuth2UserName
 
-from .dbinit import getDataBaseUrl
-from .dbinit import getDataSourceUrl
-
 from .helper import getExceptionMessage
-from .helper import getExtensions
+from .helper import getSetupState
 from .helper import showWarning
 
 from .unotool.helper import createService
 from .unotool.helper import getDesktop
 from .unotool.helper import getUriFactory
 
-from .jdbcdriver.configuration import g_agent
-from .jdbcdriver.configuration import g_java
-from .jdbcdriver.configuration import g_protocol
-from .jdbcdriver.configuration import g_script
-from .jdbcdriver.configuration import g_service
-
 from .configuration import g_extension
 
-from threading import Lock
 import traceback
 
 
@@ -79,27 +67,17 @@ class DataSource():
         self._ctx = ctx
         self._default = ''
         self._users = Users()
-        self._lock = Lock()
         self._urifactory = getUriFactory(ctx)
-        url = getDataBaseUrl(ctx)
-        self._database = DataBase(ctx, url)
-        self._provider = Provider(ctx, logger)
-        self._replicator = None
+        self._database = None
+        self._provider = Provider(ctx)
         self._logger = logger
         self._listener = TerminateListener(self)
         getDesktop(ctx).addTerminateListener(self._listener)
+        self._doclistener = None
         self._doclistener = DocumentListener(self._users)
         broadcaster = createService(self._ctx, 'com.sun.star.frame.GlobalEventBroadcaster')
         broadcaster.addDocumentEventListener(self._doclistener)
         logger.logr(INFO, 70102)
-
-    @property
-    def DataBase(self):
-        return self._database
-
-    @property
-    def Replicator(self):
-        return None
 
     def queryTermination(self, source):
         pass
@@ -119,7 +97,7 @@ class DataSource():
                 self._doclistener = None
             for user in self._users.getUsers():
                 user.dispose()
-            self.DataBase.shutdownDataBase()
+            self._database.shutdownDataBase()
             self._logger.logr(INFO, 70501, self._provider.Scheme)
         except Exception as e:
             self._logger.logr(SEVERE, 70502, e.__class__.__name__, traceback.format_exc())
@@ -165,8 +143,11 @@ class DataSource():
         # XXX: User never change... we can cache it...
         user = self._users.getUser(name)
         if user is None:
+            if self._database is None:
+                self._checkSetup(source)
+                self._database = DataBase(self._ctx)
             user = User(self._ctx, source, self._logger,
-                        self.DataBase, self._provider, name)
+                        self._database, self._provider, name)
             self._users.addUser(user)
         elif not user.Request.isAuthorized():
             # XXX: The user's OAuth2 configuration has been deleted and
@@ -198,9 +179,10 @@ class DataSource():
     def _getExceptionMessage(self, code, *args):
         return getExceptionMessage(self._logger, code, g_extension, *args)
 
-    @classmethod
-    def checkSetup(cls, ctx):
-        java = g_extension, g_java, g_script
-        agent = g_service, g_protocol, g_agent
-        database = getDataSourceUrl(ctx)
-        return Check.getState(ctx, database=database, java=java, agent=agent, python=True, extensions=getExtensions())
+    def _checkSetup(self, source):
+        state = getSetupState(self._ctx)
+        if not state.isReady():
+            msg = state.getMessage(self._ctx)
+            title = self._logger.resolveString(70306, g_extension)
+            showWarning(self._ctx, title, msg)
+            raise IllegalIdentifierException(msg, source)

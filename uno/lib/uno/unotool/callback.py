@@ -39,5 +39,8 @@ class CallBack(unohelper.Base,
         self._args = args
         self._kwargs = kwargs
 
-    def notify(self, _data):
-        self._call(*self._args, **self._kwargs)
+    def notify(self, data):
+        if data is None:
+            self._call(*self._args, **self._kwargs)
+        else:
+            self._call(*self._args, data, **self._kwargs)

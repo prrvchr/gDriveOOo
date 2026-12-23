@@ -27,12 +27,12 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
-from threading import Lock
+from threading import RLock
 
 
 class Users:
     _users = {}
-    _lock = Lock()
+    _lock = RLock()
 
     def hasUser(self, name):
         with Users._lock:
@@ -41,6 +41,9 @@ class Users:
     def getUser(self, name):
         with Users._lock:
             return Users._users.get(name)
+
+    def drainEvents(self):
+        pass
 
     def addUser(self, user):
         with Users._lock:
@@ -60,6 +63,10 @@ class Users:
     def hasSession(self):
         with Users._lock:
             return any(user.hasSession() for user in Users._users.values())
+
+    def countSession(self):
+        with Users._lock:
+            return sum(1 for user in Users._users.values() if user.hasSession())
 
     def __len__(self):
         with Users._lock:

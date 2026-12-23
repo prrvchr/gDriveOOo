@@ -52,12 +52,12 @@ class ReplicatorView():
         self._frame.addCloseListener(listener)
         self._layout = Layout(self._window, **self._getLayouts())
         self._indicator = Indicator(self._frame, self._layout)
-        setWindowPosSize(ctx, window, self._window, possize)
         self._window.addWindowListener(self._layout)
+        setWindowPosSize(ctx, window, self._window, possize)
         self._getShow().State = int(show)
         self._frame.setTitle(title)
-        self._window.setVisible(True)
         window.setVisible(True)
+        self._window.setVisible(True)
 
 # ReplicatorView getter methods
     def getWindow(self):
@@ -101,13 +101,11 @@ class ReplicatorView():
 
 # ReplicatorView private methods
     def _getLayouts(self):
-        return {'rows': self._getRows(),
-                'tops': self._getTops()}
-
-    def _getRows(self):
-        yield self._getShow(), self._getLogButton()
+        return {'tops': self._getTops()}
 
     def _getTops(self):
+        yield self._getShow()
+        yield self._getLogButton()
         yield self._getCloseButton()
 
 # ReplicatorView private control methods

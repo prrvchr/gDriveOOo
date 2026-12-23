@@ -100,6 +100,9 @@ class SetupState:
             return State.RESTART
         return State.OK
 
+    def isReady(self, database=True) -> bool:
+        return self.runnable and (self.database or not database)
+
     def getMessageUrl(self, ctx, code: Optional[int] = None):
         resolver = self._getResolver(ctx)
         msg = self._resolveString(resolver, 10101, code).format(extension=g_extension)

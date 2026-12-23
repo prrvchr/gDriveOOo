@@ -37,6 +37,10 @@ from com.sun.star.ucb import InteractiveAugmentedIOException
 
 from com.sun.star.sdb import ParametersRequest
 
+from .setup.setupcheck import Check
+
+from .dbinit import getDataSourceUrl
+
 from .unotool.helper import createMessageBox
 from .unotool.helper import getProperty
 from .unotool.helper import getPropertyValue
@@ -46,14 +50,28 @@ from .oauth20.configuration import g_identifier as g_identifier1
 from .oauth20.configuration import g_extension as g_extension1
 from .oauth20.configuration import g_version as g_version1
 
-from .jdbcdriver.configuration import g_identifier as g_identifier2
+from .jdbcdriver.configuration import g_agent
 from .jdbcdriver.configuration import g_extension as g_extension2
+from .jdbcdriver.configuration import g_identifier as g_identifier2
+from .jdbcdriver.configuration import g_java
+from .jdbcdriver.configuration import g_protocol
+from .jdbcdriver.configuration import g_script
+from .jdbcdriver.configuration import g_service
 from .jdbcdriver.configuration import g_version as g_version2
+
+from .configuration import g_extension
 
 
 def getExtensions():
     return {g_identifier1: (g_extension1, g_version1),
             g_identifier2: (g_extension2, g_version2)}
+
+
+def getSetupState(ctx):
+    java = g_extension, g_java, g_script
+    agent = g_service, g_protocol, g_agent
+    database = getDataSourceUrl(ctx)
+    return Check.getState(ctx, database=database, java=java, agent=agent, python=True, extensions=getExtensions())
 
 
 def getPresentationUrl(transformer, url):

@@ -29,12 +29,12 @@
 
 import uno
 
-from com.sun.star.logging.LogLevel import INFO
-
 from com.sun.star.ucb.ConnectionMode import OFFLINE
 from com.sun.star.ucb.ConnectionMode import ONLINE
 
 from com.sun.star.ucb import IllegalIdentifierException
+
+from ..logger.helper import getLogger
 
 from ..unotool.helper import getConnectionMode
 from ..unotool.helper import getConfiguration
@@ -52,14 +52,12 @@ from dateutil import parser, tz
 
 
 class Provider():
-    def __init__(self, ctx, logger):
+    def __init__(self, ctx):
         self._ctx = ctx
-        self._logger = logger
         self._sf = getSimpleFile(ctx)
         self._url = getResourceLocation(ctx, g_identifier, g_scheme)
         self._folders = []
         self._config = getConfiguration(ctx, g_identifier, False)
-        self._logger.logr(INFO, 100101)
 
     @property
     def Scheme(self):
@@ -265,7 +263,7 @@ class Provider():
         return False
 
     def raiseIllegalIdentifierException(self, source, code, parameter, response):
-        msg = self._logger.resolveString(code, parameter.Name, response.StatusCode, response.Text)
+        msg = getLogger(self._ctx).resolveString(code, parameter.Name, response.StatusCode, response.Text)
         response.close()
         raise IllegalIdentifierException(msg, source)
 

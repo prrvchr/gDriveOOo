@@ -37,7 +37,7 @@ from com.sun.star.sdbc.DataType import VARCHAR
 
 from .dbtool.array import Array
 
-from .unotool.helper import generateUuid
+from .dbinit import getDataBaseUrl
 
 from .dbqueries import getSqlQuery
 
@@ -51,23 +51,25 @@ from .dbtool.helper import getDataFromResult
 
 from .logger.helper import getLogger
 
+from .unotool.helper import generateUuid
+
 from .dbtool.configuration import g_role
 
-from .configuration import g_defaultlog
+from .configuration import g_errorlog
 
 import os
 import traceback
 
 
 class DataBase():
-    def __init__(self, ctx, url, user='', pwd=''):
+    def __init__(self, ctx, user='', pwd=''):
         try:
             self._ctx = ctx
-            self._url = url
-            connection = getDriverConnection(ctx, url, user, pwd, infos=getConnectionInfos(ctx))
+            self._url = getDataBaseUrl(ctx)
+            connection = getDriverConnection(ctx, self._url, user, pwd, infos=getConnectionInfos(ctx))
             self._statement = connection.createStatement()
         except Exception as e:
-            getLogger(ctx, g_defaultlog).logr(SEVERE, 80101, e.__class_.__name__, traceback.format_exc())
+            getLogger(ctx, g_errorlog).logr(SEVERE, 80101, e.__class_.__name__, traceback.format_exc())
 
     @property
     def Url(self):
@@ -93,7 +95,6 @@ class DataBase():
         return createUser(self.Connection, name, password, g_role)
 
     def selectUser(self, name):
-        print("DataBase.selectUser() name: %s" % name)
         user = None
         select = self._getCall('getUser')
         select.setString(1, name)
@@ -422,7 +423,6 @@ class DataBase():
         metadata.insertValue('ParentToRemove', set(old) - set(new))
 
     def updateItemId(self, userid, newid, oldid):
-        print("DataBase.updateItemId () NewId: %s - OldId: %s" % (newid, oldid))
         update = self._getCall('updateItemId')
         update.setString(1, newid)
         update.setString(2, userid)
@@ -450,7 +450,7 @@ class DataBase():
             mx = 2 ** 32 / 2 - 1
             if size > mx:
                 size = min(size, mx)
-                getLogger(self._ctx, g_defaultlog).logr(SEVERE, 80201, os.name, item.get('Size'), size)
+                getLogger(self._ctx, g_errorlog).logr(SEVERE, 80201, os.name, item.get('Size'), size)
         call.setLong(10, size)
         call.setString(11, item.get('Link'))
         call.setBoolean(12, item.get('Trashed'))

@@ -38,11 +38,11 @@ from com.sun.star.ucb import IllegalIdentifierException
 
 from .content import Content
 
+from .users import Users
+
 from ..database import DataBase
 
 from ..lib.user import User as BaseUser
-
-from .users import Users
 
 from ..oauth20.oauth2tool import getRequest
 from ..oauth20.configuration import g_service
@@ -69,15 +69,12 @@ from ..configuration import g_extension
 from ..configuration import g_ucpfolder
 from ..configuration import g_scheme
 
-from threading import Lock
-
 
 class User(BaseUser):
     def __init__(self, ctx, source, logger, database, provider, name, password=''):
-        self._ctx = ctx
+        super().__init__(ctx)
         self._urls = set()
         self._sync = False
-        self._lock = Lock()
         self._name = name
         self._expired = None
         self.Provider = provider
@@ -121,7 +118,7 @@ class User(BaseUser):
         self._contents = {}
         self._metadata = metadata
         self.Request = request
-        self.DataBase = DataBase(ctx, database.Url, name, password)
+        self.DataBase = DataBase(ctx, name, password)
         self._new = new
         self._logger.logr(INFO, 90109)
 
@@ -184,30 +181,24 @@ class User(BaseUser):
         self._sync = False
 
     def hasSession(self):
-        print("User.hasSession() sync: %s - urls: %s" % (self._sync, self._urls))
-        with self._lock:
-            return len(self._urls) > 0 or self._sync
+        return len(self._urls) > 0 or self._sync
 
     def clearSession(self):
-        with self._lock:
-            self._urls.clear()
+        self._urls.clear()
 
     def addUrl(self, url):
-        with self._lock:
-            was_empty = len(self._urls) == 0
-            self._urls.add(url)
-            return was_empty
+        was_empty = len(self._urls) == 0
+        self._urls.add(url)
+        return was_empty
 
     def removeUrl(self, url):
-        with self._lock:
-            if url in self._urls:
-                self._urls.remove(url)
-                return len(self._urls) == 0
-            return False
+        if url in self._urls:
+            self._urls.remove(url)
+            return len(self._urls) == 0
+        return False
 
     def hasUrl(self, url):
-        with self._lock:
-            return url in self._urls
+        return url in self._urls
 
     def dispose(self):
         super().dispose()

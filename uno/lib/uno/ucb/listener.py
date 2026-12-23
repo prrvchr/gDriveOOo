@@ -37,6 +37,8 @@ from com.sun.star.util import XCloseListener
 
 from com.sun.star.util import CloseVetoException
 
+from urllib.parse import unquote
+
 
 class TerminateListener(unohelper.Base,
                         XTerminateListener):
@@ -81,13 +83,15 @@ class DocumentListener(unohelper.Base,
 
     # XDocumentEventListener
     def documentEventOccured(self, event):
+        if self._users is None:
+            return
         name = event.EventName
         if name not in ('OnLoadFinished', 'OnSaveAsDone', 'OnPrepareUnload'):
             return
-        if name == 'OnPrepareUnload':
-            self._users.onDocumentClosed(event.Source)
-        else:
-            self._users.onDocumentLoaded(event.Source)
+        doc = event.Source
+        uid = doc.RuntimeUID
+        url = unquote(doc.getURL())
+        self._users.pushEvent(name, uid, url)
 
     def disposing(self, _event):
         self._users = None

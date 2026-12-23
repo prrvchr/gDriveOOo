@@ -29,22 +29,41 @@
 
 from ..lib.users import Users as BaseUsers
 
+from ..unotool.callback import CallBack
+
 from ..replicator.helper import startReplicator
 
+from ..unotool.helper import getCallBack
+
+from collections import deque
 from urllib.parse import unquote
 
 
 class Users(BaseUsers):
     _docs = {}
+    _events = deque()
+
+    def pushEvent(self, name, uid, url):
+        Users._events.append((name, uid, url))
 
     def registerUrl(self, ctx, user, url):
+        self.drainEvents()
         if user.addUrl(unquote(url)):
-            startReplicator(ctx, users=self)
+            getCallBack(ctx).addCallback(CallBack(startReplicator, ctx, users=self), None)
 
-    def onDocumentLoaded(self, document):
+    def drainEvents(self):
+        while True:
+            try:
+                name, uid, url = Users._events.popleft()
+            except IndexError:
+                break
+            if name == 'OnPrepareUnload':
+                self._onDocumentClosed(uid, url)
+            else:
+                self._onDocumentLoaded(uid, url)
+
+    def _onDocumentLoaded(self, uid, url):
         user = None
-        uid = document.RuntimeUID
-        url = unquote(document.getURL())
         with Users._lock:
             if uid in Users._docs:
                 name, path = Users._docs.pop(uid)
@@ -58,17 +77,15 @@ class Users(BaseUsers):
         if user is not None:
             user.clearSession()
 
-    def onDocumentClosed(self, document):
+    def _onDocumentClosed(self, uid, url):
         user = None
-        uid = document.RuntimeUID
         with Users._lock:
             entry = Users._docs.pop(uid, None)
             if entry is not None:
                 if entry not in Users._docs.values():
                     user = self._releaseUrl(*entry)
-            else:
-                # Fallback in case OnLoadFinished was missed (ie: opening from the desktop)
-                user = self._getUserUrl(document)
+            elif url:
+                user = self._getUserByUrl(url)
         if user is not None:
             user.clearSession()
 
@@ -84,8 +101,7 @@ class Users(BaseUsers):
             return user
         return None
 
-    def _getUserUrl(self, document):
-        url = unquote(document.getURL())
+    def _getUserByUrl(self, url):
         for user in Users._users.values():
             if user.hasUrl(url):
                 return self._releaseUrl(user.Name, url)
