@@ -100,9 +100,10 @@ class ViewHandler(BaseHandler):
     def __init__(self, ctx, callback, level=ALL, delay=0.05):
         super().__init__(ctx, level)
         self._callback = callback
-        self._delay = delay
         self._async = getCallBack(ctx)
+        self._call = ViewCallback(self.flush)
         self._lock = Lock()
+        self._delay = delay
         self._buffer = []
         self._reset = False
         self._scheduled = False
@@ -134,22 +135,12 @@ class ViewHandler(BaseHandler):
             self._callback(text, reset)
         with self._lock:
             self._scheduled = False
-            # Si de nouveaux logs sont arrivés pendant l'affichage VCL, on replanifie un flush
+            # If new logs have arrived during VCL display, reschedule a flush
             if self._buffer:
                 self._scheduled = True
                 self._timer = Timer(self._delay, self._scheduleAsync)
                 self._timer.daemon = True
                 self._timer.start()
-
-    def flush1(self):
-        with self._lock:
-            text = ''.join(self._buffer)
-            reset = self._reset
-            self._buffer.clear()
-            self._reset = False
-            self._scheduled = False
-        if (text or reset) and self._callback:
-            self._callback(text, reset)
 
     def dispose(self):
         with self._lock:
@@ -171,7 +162,7 @@ class ViewHandler(BaseHandler):
 
     def _scheduleAsync(self):
         if self._callback:
-            self._async.addCallback(ViewCallback(self.flush), None)
+            self._async.addCallback(self._call, None)
 
 
 class ViewCallback(unohelper.Base,

@@ -29,8 +29,6 @@
 
 from com.sun.star.uno import Exception as UnoException
 
-from .database import DataBase
-
 from .provider import Provider
 
 from .runner.task import Task
@@ -41,15 +39,15 @@ from time import sleep
 
 
 class Synchronize(Task):
-    def __init__(self, ctx, callback, users, logger):
+    def __init__(self, ctx, callback, database, users, *, logger, source, **_kwargs):
         super().__init__(ctx, 'Synchronize', callback)
-        self._logger = logger
+        self._database = database
         self._users = users
+        self._logger = logger
         self._snapshot = []
-        self._database = None
         self._provider = None
         self.total = 3
-        size = len(self._users)
+        size = users.countSession()
         self._card = {'users': 0, 'pages': 0, 'count': 0}
         self._group = {'users': 0, 'pages': 0, 'count': 0}
         self._resources = {1: Resource(10101, lambda _: (size, )),
@@ -57,29 +55,24 @@ class Synchronize(Task):
                            4: Resource(10104),
                            5: Resource(10105),
                            6: Resource(10106)}
-        self.steps = self._getSteps(ctx, size)
+        self.steps = self._getSteps(ctx, source, size)
 
-    def _getSteps(self, ctx, size):
-        yield self._getStepGetStepCount(ctx, size)
+    def _getSteps(self, ctx, source, size):
+        yield self._getStepGetStepCount(ctx, source, size)
         yield from self._getSubSteps()
         yield self.getStepFinalize()
 
-    def stepGetStepCount(self, ctx):
-        if self._database is None:
-            self._database = DataBase(ctx)
+    def stepGetStepCount(self, ctx, source):
         if self._provider is None:
-            self._provider = Provider(ctx, self._database)
+            self._provider = Provider(ctx, self._database, source)
         self._snapshot = [(user, user.hasSession(), user.isOffLine(), list(user.getBooks())) for user in self._users.getUsers()]
         self.total += sum(1 for _ in self._getSubSteps()) - 1
 
     def stepFinalize(self):
-        if self._database:
-            self._database.dispose()
-        self._database = None
         self._snapshot.clear()
 
-    def _getStepGetStepCount(self, ctx, size):
-        return 10201, (size, ), self.stepGetStepCount, ctx
+    def _getStepGetStepCount(self, ctx, source, size):
+        return 10201, (size, ), self.stepGetStepCount, ctx, source
 
     def getStepFinalize(self):
         return 10204, (), self.stepFinalize

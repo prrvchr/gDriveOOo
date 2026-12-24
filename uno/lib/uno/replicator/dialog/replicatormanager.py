@@ -81,11 +81,11 @@ class ReplicatorManager(JobManager):
         self._pending = False
         self._cancel = Cancel()
         self._indicator = None
-        self._database = DataBase(ctx)
         self._model = ReplicatorModel(ctx)
         self._listener = ReplicatorListener(ctx, self)
         self._view = ReplicatorView(ctx, ReplicatorHandler(ctx, self), self._listener, *self._model.getViewData())
         self._logger = LogWrapper(ctx, g_synclog, 'Replicator')
+        self._database = DataBase(ctx, self._logger)
         self._callback = CallBack(self._startReplicator)
         self._asyncCall = getCallBack(ctx)
         self._start()
@@ -170,7 +170,8 @@ class ReplicatorManager(JobManager):
         self._cancelTimer()
         self._view.setLabelState(self._model.getLabelState(1))
         self._indicator = self._view.getIndicator()
-        task = Synchronize(self._ctx, self.onReplicatorEnd, self._database, self._users, timestamp)
+        task = Synchronize(self._ctx, self.onReplicatorEnd, self._database, self._users,
+                           logger=self._logger, source=self._job, end=timestamp)
         runner = Runner(self._ctx, task, self._cancel, self._indicator, self._logger)
         runner.start()
 
