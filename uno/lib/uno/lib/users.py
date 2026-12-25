@@ -42,7 +42,7 @@ class Users:
         with Users._lock:
             return Users._users.get(name)
 
-    def drainEvents(self):
+    def drainEvents(self, ctx):
         pass
 
     def addUser(self, user):

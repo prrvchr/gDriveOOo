@@ -78,8 +78,9 @@ class CloseListener(unohelper.Base,
 
 class DocumentListener(unohelper.Base,
                        XDocumentEventListener):
-    def __init__(self, users):
+    def __init__(self, users, scheme):
         self._users = users
+        self._scheme = scheme
 
     # XDocumentEventListener
     def documentEventOccured(self, event):
@@ -89,8 +90,10 @@ class DocumentListener(unohelper.Base,
         if name not in ('OnLoadFinished', 'OnSaveAsDone', 'OnPrepareUnload'):
             return
         doc = event.Source
-        uid = doc.RuntimeUID
         url = unquote(doc.getURL())
+        if name == 'OnLoadFinished' and not url.startswith(self._scheme):
+            return
+        uid = doc.RuntimeUID
         self._users.pushEvent(name, uid, url)
 
     def disposing(self, _event):

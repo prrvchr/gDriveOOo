@@ -85,7 +85,7 @@ class ReplicatorManager(JobManager):
         self._listener = ReplicatorListener(ctx, self)
         self._view = ReplicatorView(ctx, ReplicatorHandler(ctx, self), self._listener, *self._model.getViewData())
         self._logger = LogWrapper(ctx, g_synclog, 'Replicator')
-        self._database = DataBase(ctx, self._logger)
+        self._database = DataBase(ctx, logger=self._logger)
         self._callback = CallBack(self._startReplicator)
         self._asyncCall = getCallBack(ctx)
         self._start()
@@ -209,5 +209,5 @@ class ReplicatorManager(JobManager):
 
     def _call(self):
         timestamp = currentDateTimeInTZ()
-        self._users.drainEvents()
+        self._users.drainEvents(self._ctx)
         self._asyncCall.addCallback(self._callback, timestamp)

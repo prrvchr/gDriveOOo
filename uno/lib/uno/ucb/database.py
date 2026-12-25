@@ -62,14 +62,14 @@ import traceback
 
 
 class DataBase():
-    def __init__(self, ctx, user='', pwd=''):
+    def __init__(self, ctx, *, user='', pwd='', **_kwargs):
         try:
             self._ctx = ctx
             self._url = getDataBaseUrl(ctx)
             connection = getDriverConnection(ctx, self._url, user, pwd, infos=getConnectionInfos(ctx))
             self._statement = connection.createStatement()
         except Exception as e:
-            getLogger(ctx, g_errorlog).logr(SEVERE, 80101, e.__class_.__name__, traceback.format_exc())
+            getLogger(ctx, g_errorlog).logr(SEVERE, 80101, e.__class__.__name__, traceback.format_exc())
 
     @property
     def Url(self):

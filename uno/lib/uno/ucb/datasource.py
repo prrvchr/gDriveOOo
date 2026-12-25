@@ -42,8 +42,6 @@ from .ucp.user import User
 
 from .ucp.users import Users
 
-from .listener import DocumentListener
-
 from .replicator.helper import startReplicator
 
 from .oauth20.oauth2core import getOAuth2UserName
@@ -52,7 +50,6 @@ from .helper import getExceptionMessage
 from .helper import getSetupState
 from .helper import showWarning
 
-from .unotool.helper import createService
 from .unotool.helper import getDesktop
 from .unotool.helper import getUriFactory
 
@@ -73,10 +70,6 @@ class DataSource():
         self._logger = logger
         self._listener = TerminateListener(self)
         getDesktop(ctx).addTerminateListener(self._listener)
-        self._doclistener = None
-        self._doclistener = DocumentListener(self._users)
-        broadcaster = createService(self._ctx, 'com.sun.star.frame.GlobalEventBroadcaster')
-        broadcaster.addDocumentEventListener(self._doclistener)
         logger.logr(INFO, 70102)
 
     def queryTermination(self, source):
@@ -91,10 +84,6 @@ class DataSource():
             if self._listener:
                 getDesktop(self._ctx).removeTerminateListener(self._listener)
                 self._listener = None
-            if self._doclistener:
-                broadcaster = createService(self._ctx, 'com.sun.star.frame.GlobalEventBroadcaster')
-                broadcaster.removeDocumentEventListener(self._doclistener)
-                self._doclistener = None
             for user in self._users.getUsers():
                 user.dispose()
             self._database.shutdownDataBase()
@@ -160,7 +149,6 @@ class DataSource():
         if default:
             self._default = name
         if user.isNew():
-            user.setSync()
             startReplicator(self._ctx, users=self._users)
         return user, uri
 

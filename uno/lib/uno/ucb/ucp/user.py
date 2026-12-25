@@ -74,7 +74,6 @@ class User(BaseUser):
     def __init__(self, ctx, source, logger, database, provider, name, password=''):
         super().__init__(ctx)
         self._urls = set()
-        self._sync = False
         self._name = name
         self._expired = None
         self.Provider = provider
@@ -118,8 +117,8 @@ class User(BaseUser):
         self._contents = {}
         self._metadata = metadata
         self.Request = request
-        self.DataBase = DataBase(ctx, name, password)
-        self._new = new
+        self.DataBase = DataBase(ctx, user=name, pwd=password)
+        self._sync = new
         self._logger.logr(INFO, 90109)
 
     @property
@@ -170,35 +169,33 @@ class User(BaseUser):
 
     # method called from DataSource
     def isNew(self):
-        new = self._new
-        self._new = False
-        return new
-
-    def setSync(self):
-        self._sync = True
+        return self._sync
 
     def resetSync(self):
         self._sync = False
 
     def hasSession(self):
-        return len(self._urls) > 0 or self._sync
+        return self.hasUrls() or self._sync
 
     def clearSession(self):
         self._urls.clear()
 
+    def hasUrls(self):
+        return len(self._urls) > 0
+
+    def hasUrl(self, url):
+        return url in self._urls
+
     def addUrl(self, url):
-        was_empty = len(self._urls) == 0
+        empty = len(self._urls) == 0
         self._urls.add(url)
-        return was_empty
+        return empty
 
     def removeUrl(self, url):
         if url in self._urls:
             self._urls.remove(url)
             return len(self._urls) == 0
         return False
-
-    def hasUrl(self, url):
-        return url in self._urls
 
     def dispose(self):
         super().dispose()

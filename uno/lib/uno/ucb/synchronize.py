@@ -57,7 +57,7 @@ import traceback
 
 
 class Synchronize(Task):
-    def __init__(self, ctx, callback, database, users, end):
+    def __init__(self, ctx, callback, database, users, *, end, **_kwargs):
         super().__init__(ctx, 'Synchronize', callback)
         self._ctx = ctx
         self._users = users
