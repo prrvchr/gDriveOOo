@@ -1,0 +1,27 @@
+/*
+╔════════════════════════════════════════════════════════════════════════════════════╗
+║                                                                                    ║
+║   Copyright (c) 2020-26 https://prrvchr.github.io                                  ║
+║                                                                                    ║
+║   This Source Code Form is subject to the terms of the Mozilla Public              ║
+║   License, v. 2.0. If a copy of the MPL was not distributed with this              ║
+║   file, You can obtain one at https://mozilla.org/MPL/2.0/.                        ║
+║                                                                                    ║
+╚════════════════════════════════════════════════════════════════════════════════════╝
+ */
+
+#ifndef __com_sun_star_juda_JudaServer_idl__
+#define __com_sun_star_juda_JudaServer_idl__
+
+#include <com/sun/star/juda/XJudaServer.idl>
+
+module com { module sun { module star { module juda {
+
+    service JudaServer : XJudaServer
+    {
+        create();
+    };
+
+}; }; }; };
+
+#endif

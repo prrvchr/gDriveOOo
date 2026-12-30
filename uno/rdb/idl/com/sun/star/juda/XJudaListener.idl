@@ -1,0 +1,28 @@
+/*
+╔════════════════════════════════════════════════════════════════════════════════════╗
+║                                                                                    ║
+║   Copyright (c) 2020-26 https://prrvchr.github.io                                  ║
+║                                                                                    ║
+║   This Source Code Form is subject to the terms of the Mozilla Public              ║
+║   License, v. 2.0. If a copy of the MPL was not distributed with this              ║
+║   file, You can obtain one at https://mozilla.org/MPL/2.0/.                        ║
+║                                                                                    ║
+╚════════════════════════════════════════════════════════════════════════════════════╝
+ */
+
+#ifndef __com_sun_star_juda_XJudaListener_idl__
+#define __com_sun_star_juda_XJudaListener_idl__
+
+#include <com/sun/star/lang/XEventListener.idl>
+#include <com/sun/star/juda/ServerState.idl>
+
+module com { module sun { module star { module juda {
+
+    interface XJudaListener : com::sun::star::lang::XEventListener
+    {
+        void onStateChanged([in] ServerState state, [in] long code, [in] string detail);
+    };
+
+}; }; }; };
+
+#endif
